@@ -40,7 +40,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:shadowColor="#f35054"
-            android:text="SCORE"
+            android:text="hints"
             android:textAppearance="?android:attr/textAppearanceMedium"
             android:textColor="#f35054"
             android:textSize="18sp"

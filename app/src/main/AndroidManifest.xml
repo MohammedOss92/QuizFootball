@@ -20,13 +20,13 @@
         <activity
             android:name=".LogosActivity"
             android:exported="false"
-            android:theme="@style/Base.Theme.Football2"
+            android:theme="@style/Theme.Football2"
 
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".QuizActivity"
             android:exported="false"
-            android:theme="@style/Base.Theme.Football2"
+            android:theme="@style/Theme.Football2"
             android:windowSoftInputMode="adjustResize" />
 
         <meta-data
@@ -54,13 +54,13 @@
         <activity
             android:name=".StaticsActivity"
             android:exported="false"
-            android:theme="@style/Base.Theme.Football2"
+            android:theme="@style/Theme.Football2"
 
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
-            android:theme="@style/Base.Theme.Football2"
+            android:theme="@style/Theme.Football2"
 
             android:windowSoftInputMode="adjustResize" />
     </application>

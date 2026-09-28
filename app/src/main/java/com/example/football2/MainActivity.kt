@@ -172,7 +172,39 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-
+//    private fun setupRecyclerViewa() {
+//        levelAdapter = LevelAdapter { selectedLevel ->
+//            val currentList = levelAdapter.currentList
+//            val currentIndex = currentList.indexOf(selectedLevel)
+//
+//            val isLevelUnlocked = if (currentIndex == 0) {
+//                true
+//            } else {
+//                val previousLevel = currentList[currentIndex - 1]
+//                previousLevel.completed_logos_count >= 3
+//            }
+//
+//            if (isLevelUnlocked || selectedLevel.level.leid == 1) {
+//                val intent = Intent(this, LogosActivity::class.java).apply {
+//                    putExtra("LEVEL_ID", selectedLevel.level.leid)
+//                    // 🟢 إرسال اسم المستوى (مثل SPAIN) لعرضه في شاشة LogosActivity
+//                    putExtra("LEVEL_NAME", selectedLevel.level.lename)
+//                }
+//                logosActivityLauncher.launch(intent)
+//            } else {
+//                androidx.appcompat.app.AlertDialog.Builder(this)
+//                    .setMessage("لفتح هذا المستوى، يجب حل 3 شعارات صحيحة في المستوى السابق أولاً!")
+//                    .setPositiveButton("حسناً", null)
+//                    .show()
+//            }
+//        }
+//
+//        binding.rvLevels.apply {
+//            layoutManager = GridLayoutManager(this@MainActivity, 2)
+//            adapter = levelAdapter
+//            setHasFixedSize(true)
+//        }
+//    }
     private fun setupRecyclerView() {
         levelAdapter = LevelAdapter { selectedLevel ->
             val currentList = levelAdapter.currentList
@@ -190,27 +222,35 @@ class MainActivity : AppCompatActivity() {
                 }
                 logosActivityLauncher.launch(intent)
             } else {
-                // 🟢 إذا كان المستوى مغلقاً -> نطلب منه الشراء يدوياً
+                // 🟢 نافذة واحدة تجمع شرط الحل المجاني وخيار الشراء بالنقاط
                 val unlockCost = 500
                 val levelId = selectedLevel.level.leid ?: return@LevelAdapter
 
                 AlertDialog.Builder(this)
-                    .setTitle("فتح المستوى يدويًا")
-                    .setMessage("هذا المستوى مغلق. هل ترغب في فتحه مقابل $unlockCost نقطة؟")
-                    .setPositiveButton("فتح الآن") { _, _ ->
+                    .setTitle("المستوى مغلق 🔒")
+                    .setMessage("لفتح هذا المستوى يجب حل 3 شعارات في المستوى السابق أولاً، أو يمكنك فتحه فوراً مقابل $unlockCost نقطة.")
+                    .setPositiveButton("فتح الآن ($unlockCost نقطة)") { _, _ ->
 
-                        // 🟢 هنا يتم استدعاء الدالة داخل Coroutine Scope
                         lifecycleScope.launch {
                             val isUnlocked = logoViewModel.unlockLevelManually(levelId, unlockCost)
 
                             if (isUnlocked) {
-                                Toast.makeText(this@MainActivity, "تم فتح المستوى بنجاح!", Toast.LENGTH_SHORT).show()
+                                // 🟢 Toast واحد فقط للنجاح والخصم
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "تم خصم $unlockCost نقطة وفتح المستوى بنجاح!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
 
-                                // تحديث القائمة والعداد في أعلى الواجهة فوراً بعد الخصم
                                 levelViewModel.fetchLevel2sWithStats()
                                 updateHeaderCounter()
                             } else {
-                                Toast.makeText(this@MainActivity, "نقاطك غير كافية لفتح هذا المستوى!", Toast.LENGTH_SHORT).show()
+                                // 🔴 Toast واحد فقط عند عدم كفاية النقاط
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "نقاطك غير كافية لفتح هذا المستوى!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     }
@@ -225,6 +265,7 @@ class MainActivity : AppCompatActivity() {
             setHasFixedSize(true)
         }
     }
+
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
