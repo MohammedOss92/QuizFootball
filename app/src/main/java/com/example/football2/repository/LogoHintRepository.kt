@@ -140,4 +140,8 @@ class LogoHintRepository(private val logoHintDao: LogoHintDao) {
     suspend fun insertOrUpdateHint(hint: LogoHintEntity) {
         logoHintDao.insertOrUpdateHint(hint)
     }
+
+    suspend fun skipedQues(logoId: Int) {
+        logoHintDao.unlockSkipHint(logoId)
+    }
 }

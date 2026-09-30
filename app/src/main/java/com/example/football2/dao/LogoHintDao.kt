@@ -44,4 +44,7 @@ interface LogoHintDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateHint(hint: LogoHintEntity)
+
+    @Query("UPDATE logo_hints SET lo_hi_skip = 1 WHERE lo_hi_logo = :logoId")
+    suspend fun unlockSkipHint(logoId: Int)
 }

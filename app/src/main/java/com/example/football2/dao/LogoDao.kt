@@ -84,4 +84,13 @@ interface LogoDao {
 
     @Update
     suspend fun updateLogo(logo: LogoEntity)
+
+
+
+
+
+    @Query("UPDATE logos SET lo_points = lo_points + :amount WHERE _loid = (SELECT _loid FROM logos WHERE lo_completed = 1 OR lo_completed = '1' LIMIT 1)")
+    suspend fun addScorePoints(amount: Int)
+
+
 }

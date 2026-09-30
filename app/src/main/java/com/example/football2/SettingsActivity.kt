@@ -26,6 +26,7 @@ import com.example.football2.repository.LogoRepository
 import com.example.football2.viewModels.LogoHintViewModel
 import com.example.football2.viewModels.LogoViewModel
 import com.example.football2.viewModels.ViewModelFactory
+import com.google.android.gms.ads.rewarded.RewardedAd
 import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
@@ -42,6 +43,18 @@ class SettingsActivity : AppCompatActivity() {
 
     private var isSoundOn = true
     private var isVibrationOn = true
+
+
+
+
+    private lateinit var btnWatchAdScore: Button
+    private lateinit var btnWatchAdHint: Button
+
+
+
+    // إعلانات Google
+    private var rewardedAd: RewardedAd? = null
+    private val TEST_REWARDED_AD_ID = "ca-app-pub-3940256099942544/5224354917"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,7 +92,51 @@ class SettingsActivity : AppCompatActivity() {
         initViews()
         loadSettings()
         setupClickListeners()
+//        loadRewardedAd()
     }
+
+//    private fun loadRewardedAd() {
+//        val adRequest = AdRequest.Builder().build()
+//        RewardedAd.load(
+//            this,
+//            TEST_REWARDED_AD_ID,
+//            adRequest,
+//            object : RewardedAdLoadCallback() {
+//                override fun onAdFailedToLoad(adError: LoadAdError) {
+//                    rewardedAd = null
+//                }
+//
+//                override fun onAdLoaded(ad: RewardedAd) {
+//                    rewardedAd = ad
+//                }
+//            }
+//        )
+//    }
+
+    private fun showRewardedAd(isForScore: Boolean) {
+        if (rewardedAd != null) {
+            rewardedAd?.show(this) { _ ->
+                if (isForScore) {
+                    logoViewModel.addAdScoreReward(50) {
+                        updateHeaderCounter()
+                    }
+                    Toast.makeText(this, "مبروك! حصلت على 50 نقطة 🎉", Toast.LENGTH_SHORT).show()
+                } else {
+                    logoViewModel.addAdHintReward(1) {
+                        updateHeaderCounter()
+                    }
+                    Toast.makeText(this, "مبروك! حصلت على 1 مساعدة 🎉", Toast.LENGTH_SHORT).show()
+                }
+
+                // تحميل إعلان جديد مباشرةً للمشاهدة مرة أخرى بدون حدود
+//                loadRewardedAd()
+            }
+        } else {
+            Toast.makeText(this, "الإعلان يتجهز حالياً، حاول مجدداً بعد لحظات", Toast.LENGTH_SHORT).show()
+//            loadRewardedAd()
+        }
+    }
+
     private fun updateHeaderCounter() {
         lifecycleScope.launch {
             val totalScore = logoViewModel.getTotalScore()
@@ -148,6 +205,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun initViews() {
         btnSound = findViewById(R.id.btnSound)
         btnVibration = findViewById(R.id.btnVibration)
+        btnWatchAdScore = findViewById(R.id.btnWatchAdScore)
+        btnWatchAdHint = findViewById(R.id.btnWatchAdHint)
 
 //        findViewById<Button>(R.id.btnBack).setOnClickListener {
 //            finish()
@@ -174,6 +233,16 @@ class SettingsActivity : AppCompatActivity() {
             prefs.edit().putBoolean("vibration", isVibrationOn).apply()
             updateVibrationButtonText()
             if (isVibrationOn) triggerVibration()
+        }
+
+        // 🟡 إعلان زيادة النقاط (Score +50)
+        btnWatchAdScore.setOnClickListener {
+            showRewardedAd(isForScore = true)
+        }
+
+        // 🔵 إعلان زيادة المساعدات (Hint +1)
+        btnWatchAdHint.setOnClickListener {
+            showRewardedAd(isForScore = false)
         }
 
         findViewById<Button>(R.id.btnRate).setOnClickListener {

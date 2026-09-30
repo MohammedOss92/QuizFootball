@@ -114,4 +114,28 @@ class LogoViewModel(private val logoRepository: LogoRepository, private val hint
             false
         }
     }
+
+
+
+
+    suspend fun getTotalScore2(): Int {
+        return logoRepository.getTotalScore()
+    }
+
+    // 🟢 زيادة الـ Score بمقدار 50 (بدون قيود)
+    fun addAdScoreReward(amount: Int = 50, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            logoRepository.addScore(amount)
+            onSuccess()
+        }
+    }
+
+    // 🟢 زيادة الـ Hint بمقدار 1 (بدون قيود)
+    fun addAdHintReward(amount: Int = 1, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            hintRepository.addHint(amount)
+            onSuccess()
+        }
+    }
+
 }

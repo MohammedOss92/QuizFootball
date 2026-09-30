@@ -15,93 +15,6 @@
             android:id="@+id/titleBar"
             layout="@layout/title_bar2" />
 
-        <!-- أزرار المساعدات اليمين (تعديل الظهور) -->
-        <LinearLayout
-            android:id="@+id/rightHints"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/titleBar"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentRight="true"
-            android:layout_marginTop="10dp"
-            android:orientation="vertical"
-            android:visibility="visible">
-
-            <ImageButton
-                android:id="@+id/hide"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/hide_hint" />
-
-            <ImageButton
-                android:id="@+id/letter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/letter_hint" />
-
-            <ImageButton
-                android:id="@+id/letter2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/letter_hint" />
-
-            <ImageButton
-                android:id="@+id/player"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/player_hint" />
-        </LinearLayout>
-
-        <!-- أزرار المساعدات اليسار (تعديل الظهور) -->
-        <LinearLayout
-            android:id="@+id/leftHints"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/titleBar"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentLeft="true"
-            android:layout_marginTop="10dp"
-            android:orientation="vertical"
-            android:visibility="visible">
-
-            <ImageButton
-                android:id="@+id/facebook"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/facebook_hint" />
-
-            <ImageButton
-                android:id="@+id/twitter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/twitter_hint" />
-
-            <ImageButton
-                android:id="@+id/info"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/hint_clicked"
-                android:scaleType="fitXY"
-                android:src="@drawable/info_hint" />
-        </LinearLayout>
-
         <!-- الشعار الرئيسي -->
         <ImageView
             android:id="@+id/logo"
@@ -308,25 +221,132 @@
             </RelativeLayout>
         </RelativeLayout>
 
-        <!-- شبكة أزرار الأحرف الكيبورد السفلي -->
-        <GridView
-            android:id="@+id/ballsGrid"
-            android:layout_width="wrap_content"
+        <!-- 🟢 حاوية الكيبورد وأزرار المساعدات السفلي مثبتة بأسفل الشاشة 🟢 -->
+        <LinearLayout
+            android:id="@+id/bottomControlsContainer"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:layout_centerHorizontal="true"
-            android:layout_marginLeft="10dp"
-            android:layout_marginRight="10dp"
-            android:layout_marginBottom="12dp"
-            android:columnWidth="32dp"
-            android:gravity="center"
-            android:horizontalSpacing="5dp"
-            android:listSelector="@drawable/letter_grid_selector"
-            android:numColumns="9"
-            android:stretchMode="columnWidth"
-            android:verticalSpacing="10dp" />
+            android:orientation="vertical">
 
-        <!-- 🌟 النوافذ المنبثقة تم وضعها في النهاية مع إعطائها Elevation عالي 🌟 -->
+            <!-- أزرار المساعدات فوق الشبكة مباشرة -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <!-- المساعدات يسار -->
+                <LinearLayout
+                    android:id="@+id/leftHints"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:orientation="vertical"
+                    android:visibility="visible">
+
+                    <ImageButton
+                        android:id="@+id/facebook"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5dp"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/facebook_hint" />
+
+                    <ImageButton
+                        android:id="@+id/twitter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5dp"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/twitter_hint" />
+
+                    <ImageButton
+                        android:id="@+id/info"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5dp"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/info_hint" />
+
+                    <ImageButton
+                        android:id="@+id/skip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/skip" />
+                </LinearLayout>
+
+                <!-- المساعدات يمين -->
+                <LinearLayout
+                    android:id="@+id/rightHints"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:orientation="vertical"
+                    android:visibility="visible">
+
+                    <ImageButton
+                        android:id="@+id/hide"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5dp"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/hide_hint" />
+
+                    <ImageButton
+                        android:id="@+id/letter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5dp"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/letter_hint" />
+
+                    <ImageButton
+                        android:id="@+id/letter2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5dp"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/letter_hint" />
+
+                    <ImageButton
+                        android:id="@+id/player"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/hint_clicked"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/player_hint" />
+                </LinearLayout>
+
+            </RelativeLayout>
+
+            <!-- شبكة الأحرف الكيبورد أسفل المساعدات تماماً -->
+            <GridView
+                android:id="@+id/ballsGrid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:layout_marginBottom="12dp"
+                android:columnWidth="32dp"
+                android:gravity="center"
+                android:horizontalSpacing="5dp"
+                android:listSelector="@drawable/letter_grid_selector"
+                android:numColumns="9"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="10dp" />
+
+        </LinearLayout>
 
         <!-- النافذة المنبثقة للاعب -->
         <LinearLayout
@@ -417,8 +437,6 @@
 
     </RelativeLayout>
 </layout>
-
-
 <!--<?xml version="1.0" encoding="utf-8"?>-->
 <!--<layout xmlns:android="http://schemas.android.com/apk/res/android"-->
 <!--    xmlns:ads="http://schemas.android.com/apk/res-auto">-->
@@ -428,96 +446,13 @@
 <!--        android:layout_width="match_parent"-->
 <!--        android:layout_height="match_parent"-->
 <!--        android:background="@drawable/field"-->
+<!--        android:fitsSystemWindows="true"-->
 <!--        android:padding="0dp">-->
 
 <!--        &lt;!&ndash; شريط العنوان العلوي &ndash;&gt;-->
 <!--        <include-->
 <!--            android:id="@+id/titleBar"-->
-<!--            layout="@layout/title_bar" />-->
-
-<!--        &lt;!&ndash; النافذة المنبثقة للاعب &ndash;&gt;-->
-<!--        <LinearLayout-->
-<!--            android:id="@+id/player_popup"-->
-<!--            android:layout_width="wrap_content"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:layout_below="@+id/titleBar"-->
-<!--            android:layout_centerHorizontal="true"-->
-<!--            android:background="@drawable/hint_background"-->
-<!--            android:gravity="center"-->
-<!--            android:orientation="vertical"-->
-<!--            android:padding="20dp"-->
-<!--            android:visibility="gone">-->
-
-<!--            <ImageView-->
-<!--                android:id="@+id/playerImg"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:src="@drawable/player_hint_img" />-->
-
-<!--            <TextView-->
-<!--                android:id="@+id/playerName"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:fontFamily="verdana"-->
-<!--                android:text="Lionel Messi"-->
-<!--                android:textAppearance="?android:attr/textAppearanceLarge"-->
-<!--                android:textColor="#FFF"-->
-<!--                android:textSize="25sp"-->
-<!--                android:textStyle="bold"-->
-<!--                android:typeface="sans" />-->
-
-<!--            <Button-->
-<!--                android:id="@+id/okPlayer"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:layout_margin="5dp"-->
-<!--                android:background="@drawable/button_ok"-->
-<!--                android:text="OK!"-->
-<!--                android:textColor="#FFF"-->
-<!--                android:textStyle="bold" />-->
-<!--        </LinearLayout>-->
-
-<!--        &lt;!&ndash; النافذة المنبثقة للـ Info &ndash;&gt;-->
-<!--        <LinearLayout-->
-<!--            android:id="@+id/info_popup"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:layout_below="@+id/titleBar"-->
-<!--            android:layout_centerHorizontal="true"-->
-<!--            android:layout_marginLeft="10dp"-->
-<!--            android:layout_marginRight="10dp"-->
-<!--            android:background="@drawable/hint_background"-->
-<!--            android:gravity="center"-->
-<!--            android:orientation="vertical"-->
-<!--            android:visibility="gone">-->
-
-<!--            <ImageView-->
-<!--                android:id="@+id/infoImg"-->
-<!--                android:layout_width="50dp"-->
-<!--                android:layout_height="50dp"-->
-<!--                android:src="@drawable/info_hint_img" />-->
-
-<!--            <TextView-->
-<!--                android:id="@+id/infoText"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:gravity="center"-->
-<!--                android:padding="10dp"-->
-<!--                android:text="Founded in 1910"-->
-<!--                android:textAppearance="?android:attr/textAppearanceLarge"-->
-<!--                android:textColor="#FFF"-->
-<!--                android:textSize="16sp" />-->
-
-<!--            <Button-->
-<!--                android:id="@+id/okInfo"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:layout_margin="5dp"-->
-<!--                android:background="@drawable/button_ok"-->
-<!--                android:text="OK!"-->
-<!--                android:textColor="#FFF"-->
-<!--                android:textStyle="bold" />-->
-<!--        </LinearLayout>-->
+<!--            layout="@layout/title_bar2" />-->
 
 <!--        &lt;!&ndash; أزرار المساعدات اليمين (تعديل الظهور) &ndash;&gt;-->
 <!--        <LinearLayout-->
@@ -542,6 +477,15 @@
 
 <!--            <ImageButton-->
 <!--                android:id="@+id/letter"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginBottom="5dp"-->
+<!--                android:background="@drawable/hint_clicked"-->
+<!--                android:scaleType="fitXY"-->
+<!--                android:src="@drawable/letter_hint" />-->
+
+<!--            <ImageButton-->
+<!--                android:id="@+id/letter2"-->
 <!--                android:layout_width="wrap_content"-->
 <!--                android:layout_height="wrap_content"-->
 <!--                android:layout_marginBottom="5dp"-->
@@ -595,9 +539,17 @@
 <!--                android:background="@drawable/hint_clicked"-->
 <!--                android:scaleType="fitXY"-->
 <!--                android:src="@drawable/info_hint" />-->
+
+<!--            <ImageButton-->
+<!--                android:id="@+id/skip"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:background="@drawable/hint_clicked"-->
+<!--                android:scaleType="fitXY"-->
+<!--                android:src="@drawable/skip" />-->
 <!--        </LinearLayout>-->
 
-<!--        &lt;!&ndash; الشعار الرئيسي (تعديل الحجم) &ndash;&gt;-->
+<!--        &lt;!&ndash; الشعار الرئيسي &ndash;&gt;-->
 <!--        <ImageView-->
 <!--            android:id="@+id/logo"-->
 <!--            android:layout_width="160dp"-->
@@ -616,7 +568,7 @@
 <!--            android:src="@drawable/whistle"-->
 <!--            android:visibility="gone" />-->
 
-<!--        &lt;!&ndash; 🔧 الإصلاح الأهم: ربط أسطر الإجابة بالشعار logo بدلاً من leftHints &ndash;&gt;-->
+<!--        &lt;!&ndash; أسطر الإجابة &ndash;&gt;-->
 <!--        <LinearLayout-->
 <!--            android:id="@+id/spacesGrid1"-->
 <!--            android:layout_width="wrap_content"-->
@@ -671,7 +623,7 @@
 <!--            android:textStyle="bold"-->
 <!--            android:visibility="gone" />-->
 
-<!--        &lt;!&ndash; واجهة النتيجة والإكمال (تعديل الارتفاع لمنع التداخل) &ndash;&gt;-->
+<!--        &lt;!&ndash; واجهة النتيجة والإكمال &ndash;&gt;-->
 <!--        <RelativeLayout-->
 <!--            android:id="@+id/completedLayout"-->
 <!--            android:layout_width="match_parent"-->
@@ -794,8 +746,6 @@
 <!--                        android:scaleType="fitXY"-->
 <!--                        android:src="@drawable/next_arrow" />-->
 
-
-
 <!--                    <ImageView-->
 <!--                        android:id="@+id/prevLogo"-->
 <!--                        android:layout_width="30dp"-->
@@ -823,5 +773,95 @@
 <!--            android:stretchMode="columnWidth"-->
 <!--            android:verticalSpacing="10dp" />-->
 
+<!--        &lt;!&ndash; 🌟 النوافذ المنبثقة تم وضعها في النهاية مع إعطائها Elevation عالي 🌟 &ndash;&gt;-->
+
+<!--        &lt;!&ndash; النافذة المنبثقة للاعب &ndash;&gt;-->
+<!--        <LinearLayout-->
+<!--            android:id="@+id/player_popup"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_centerInParent="true"-->
+<!--            android:background="@drawable/hint_background"-->
+<!--            android:elevation="30dp"-->
+<!--            android:translationZ="30dp"-->
+<!--            android:gravity="center"-->
+<!--            android:orientation="vertical"-->
+<!--            android:padding="20dp"-->
+<!--            android:visibility="gone">-->
+
+<!--            <ImageView-->
+<!--                android:id="@+id/playerImg"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:src="@drawable/player_hint_img" />-->
+
+<!--            <TextView-->
+<!--                android:id="@+id/playerName"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:fontFamily="verdana"-->
+<!--                android:text="Lionel Messi"-->
+<!--                android:textAppearance="?android:attr/textAppearanceLarge"-->
+<!--                android:textColor="#FFF"-->
+<!--                android:textSize="25sp"-->
+<!--                android:textStyle="bold"-->
+<!--                android:typeface="sans" />-->
+
+<!--            <Button-->
+<!--                android:id="@+id/okPlayer"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginTop="10dp"-->
+<!--                android:background="@drawable/button_ok"-->
+<!--                android:text="OK!"-->
+<!--                android:textColor="#FFF"-->
+<!--                android:textStyle="bold" />-->
+<!--        </LinearLayout>-->
+
+<!--        &lt;!&ndash; النافذة المنبثقة للـ Info &ndash;&gt;-->
+<!--        <LinearLayout-->
+<!--            android:id="@+id/info_popup"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_centerInParent="true"-->
+<!--            android:layout_marginLeft="20dp"-->
+<!--            android:layout_marginRight="20dp"-->
+<!--            android:background="@drawable/hint_background"-->
+<!--            android:elevation="30dp"-->
+<!--            android:translationZ="30dp"-->
+<!--            android:gravity="center"-->
+<!--            android:orientation="vertical"-->
+<!--            android:padding="15dp"-->
+<!--            android:visibility="gone">-->
+
+<!--            <ImageView-->
+<!--                android:id="@+id/infoImg"-->
+<!--                android:layout_width="50dp"-->
+<!--                android:layout_height="50dp"-->
+<!--                android:src="@drawable/info_hint_img" />-->
+
+<!--            <TextView-->
+<!--                android:id="@+id/infoText"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:gravity="center"-->
+<!--                android:padding="10dp"-->
+<!--                android:text="Founded in 1910"-->
+<!--                android:textAppearance="?android:attr/textAppearanceLarge"-->
+<!--                android:textColor="#FFF"-->
+<!--                android:textSize="16sp" />-->
+
+<!--            <Button-->
+<!--                android:id="@+id/okInfo"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginTop="10dp"-->
+<!--                android:background="@drawable/button_ok"-->
+<!--                android:text="OK!"-->
+<!--                android:textColor="#FFF"-->
+<!--                android:textStyle="bold" />-->
+<!--        </LinearLayout>-->
+
 <!--    </RelativeLayout>-->
 <!--</layout>-->
+

@@ -18,12 +18,27 @@ class HintRepository(private val hintDao: HintDao) {
         hintDao.addTotalHints(hints)
     }
 
-    suspend fun addUsedHint() {
+    suspend fun addUsedHint2() {
         hintDao.addUsedHint()
+    }
+
+    suspend fun addUsedHint(cost: Int = 1) {
+        hintDao.addUsedHint(cost)
     }
 
     suspend fun getCurrentHintsCount(): Int = hintDao.getCurrentHintsCount()
     suspend fun getUsedHintsCount(): Int = hintDao.getUsedHintsCount()
 
 
+
+
+    suspend fun addHint(amount: Int = 1) {
+        hintDao.addTotalHints(amount)
+    }
+
+    suspend fun getAvailableHints(): Int {
+        val total = hintDao.getTotalHints() ?: 0
+        val used = hintDao.getUsedHints() ?: 0
+        return total - used
+    }
 }

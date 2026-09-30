@@ -17,8 +17,12 @@ interface HintDao {
     @Query("UPDATE hints SET total_hints = total_hints + :hints WHERE _hiid = 1")
     suspend fun addTotalHints(hints: Int)
 
-    @Query("UPDATE hints SET used_hints = used_hints + 1 WHERE _hiid = 1")
-    suspend fun addUsedHint()
+//    @Query("UPDATE hints SET used_hints = used_hints + 1 WHERE _hiid = 1")
+//    suspend fun addUsedHint()
+
+    // 🟢 إضافة параметр cost لزيادة used_hints بقيمة ديناميكية
+    @Query("UPDATE hints SET used_hints = used_hints + :cost WHERE _hiid = 1")
+    suspend fun addUsedHint(cost: Int = 1)
 
     @Query("UPDATE hints SET total_hints = 8, used_hints = 0 WHERE _hiid = 1")
     suspend fun resetHintsTable()
@@ -28,4 +32,6 @@ interface HintDao {
 
     @Query("SELECT used_hints FROM hints LIMIT 1")
     suspend fun getUsedHintsCount(): Int
+
+
 }

@@ -274,53 +274,7 @@ class QuizActivity : AppCompatActivity() {
             .start()
     }
 
-//    private fun animateScoreCounter(textView: TextView, fromValue: Int, toValue: Int) {
-//        // 1. إذا كانت القيمة القديمة تساوي الجديدة، اعرض الرقم مباشرة بدقة بدون أصفار
-//        if (fromValue == toValue) {
-//            textView.text = String.format(java.util.Locale.ENGLISH, "%d", toValue)
-//            return
-//        }
-//
-//        // 2. إلغاء أي أنيميشن قائم حالياً لمنع التداخل عند الضغط السريع
-//        currentAnimator?.cancel()
-//
-//        // 3. تحديد ألوان الحركة
-//        val isIncreasing = toValue > fromValue
-//        val activeColor = if (isIncreasing) Color.GREEN else Color.RED
-//        val originalColor = Color.parseColor("#f35054") // لون النص الأصلي الثابت
-//
-//        // 4. إعداد العداد التدريجي بدون أصفار إضافية (%d)
-//        currentAnimator = android.animation.ValueAnimator.ofInt(fromValue, toValue).apply {
-//            duration = 1000L // مدة العد الكاملة (ثانية واحدة)
-//            interpolator = android.view.animation.LinearInterpolator()
-//
-//            addUpdateListener { animation ->
-//                val animatedValue = animation.animatedValue as Int
-//                // تحديث الرقم تدريجياً بنفس تنسيق %d
-//                textView.text = String.format(java.util.Locale.ENGLISH, "%d", animatedValue)
-//            }
-//        }
-//
-//        // 5. حركة التكبير وتغيير اللون أثناء العد
-//        textView.setTextColor(activeColor)
-//        textView.animate()
-//            .scaleX(1.2f)
-//            .scaleY(1.2f)
-//            .setDuration(300)
-//            .withEndAction {
-//                textView.animate()
-//                    .scaleX(1.0f)
-//                    .scaleY(1.0f)
-//                    .setDuration(400)
-//                    .withEndAction {
-//                        textView.setTextColor(originalColor)
-//                    }
-//                    .start()
-//            }
-//            .start()
-//
-//        currentAnimator?.start()
-//    }
+
 
     private fun resetAllHintButtonsUI() {
         updateHideButtonState(false)
@@ -356,6 +310,7 @@ class QuizActivity : AppCompatActivity() {
                 setupKeyboard(logo.lo_name ?: "")
                 applyHideHintIfUnlocked()
                 applyRevealedLettersIfUnlocked()
+                applySkipHintIfUnlocked() // 🟢 إضافة هذه الدالة هنا
 
                 binding.leftHints.visibility = View.VISIBLE
                 binding.rightHints.visibility = View.VISIBLE
@@ -461,7 +416,54 @@ class QuizActivity : AppCompatActivity() {
     private fun setupActions() {
 //
 
+        binding.skip.setOnClickListener {
+            val currentHintState = logoHintViewModel.currentLogoHintState.value
+            val isSkipUnlocked = currentHintState?.skip == 1
+            val correctAnswer = currentLogo?.lo_name ?: ""
 
+            if (isSkipUnlocked) {
+                // إذا كان متخطى/محلول مسبقاً، اعرض الإجابة فوراً واعرض واجهة الاكتمال
+                fillCorrectAnswerUI(correctAnswer)
+                currentLogo?.let { showCompletedLayout(it) }
+            } else {
+                val skipCost = 5
+                val builder = AlertDialog.Builder(this)
+                builder.setTitle("Skip Question")
+                builder.setMessage("Solve and show the full answer!\nCost : 1 hint")
+
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    handleHintUsage(cost = skipCost) {
+                        // 1. تحديث حالة التخطي والتلميح في قاعدة البيانات عبر ViewModel
+                        logoHintViewModel.skipedQues(currentLogoId)
+
+                        // 2. تعليم الشعار كمكتمل محلياً وفي قاعدة البيانات
+                        markLogoAsCompleted(currentLogoId)
+
+                        // 3. عرض الإجابة الكاملة في الواجهة باللون الأصفر
+                        fillCorrectAnswerUI(correctAnswer)
+
+                        // 4. تشغيل صوت النجاح وعرض واجهة الاكتمال بعد تأخير بسيط
+                        playSound(R.raw.right_crowd)
+
+                        binding.root.postDelayed({
+                            currentLogo?.let { showCompletedLayout(it) }
+                        }, 500)
+
+                        Toast.makeText(this, "تم تخطي السؤال وإظهار الإجابة!", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
+                }
+
+                builder.setNegativeButton("CANCEL") { dialog, _ ->
+                    dialog.dismiss()
+                }
+
+                val dialog = builder.create()
+                dialog.show()
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+            }
+        }
 
         binding.titleBar.findViewById<ImageButton>(R.id.back2)?.setOnClickListener {
             finish()
@@ -487,7 +489,7 @@ class QuizActivity : AppCompatActivity() {
                 builder.setMessage("Show a clue sentence of the answer!\nCost : 1 hint")
 
                 builder.setPositiveButton("OK") { dialog, _ ->
-                    handleHintUsage {
+                    handleHintUsage(cost =2) {
                         logoHintViewModel.unlockInfoHint(currentLogoId)
                         showBlackCustomDialog(infoMessage, R.drawable.wikipedia_pressed)
                     }
@@ -522,7 +524,7 @@ class QuizActivity : AppCompatActivity() {
                 builder.setMessage("Show one more player!\nCost : 1 hint")
 
                 builder.setPositiveButton("OK") { dialog, _ ->
-                    handleHintUsage {
+                    handleHintUsage(cost=2) {
                         logoHintViewModel.unlockPlayerHint(currentLogoId)
                         showPlayerPopup()
                     }
@@ -545,21 +547,75 @@ class QuizActivity : AppCompatActivity() {
 
 
 
+//        binding.letter.setOnClickListener {
+//            playSound(R.raw.kick)
+//
+//            // 1. التحقق أولاً من وجود نقاط كافية قبل إظهار النافذة
+//            if (hintViewModel.currentHints.value <= 0) {
+//                Toast.makeText(this, "لا توجد نقاط كافية!", Toast.LENGTH_SHORT).show()
+//                return@setOnClickListener
+//            }
+//
+//            val builder = AlertDialog.Builder(this)
+//            builder.setTitle("Hints")
+//            builder.setMessage("Show one letter!\nCost : 1 hint")
+//
+//            builder.setPositiveButton("OK") { dialog, _ ->
+//                // 2. إظهار علامات الاستفهام فقط بدون تنفيذ الخصم هنا
+//                isSelectingSlotForLetter2Hint = false
+//                isSelectingSlotForLetterHint = true
+//                showQuestionMarksForHint()
+//                dialog.dismiss()
+//            }
+//
+//            builder.setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+//
+//            val dialog = builder.create()
+//            dialog.show()
+//            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+//            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+//        }
+//
+//        // 🟢 الزر الثاني: ينشط isSelectingSlotForLetter2Hint
+//        binding.letter2.setOnClickListener {
+//            val builder = AlertDialog.Builder(this)
+//            builder.setTitle("Hints")
+//            builder.setMessage("Show one letter!\nCost : 1 hint")
+//
+//            builder.setPositiveButton("OK") { dialog, _ ->
+//
+//                    isSelectingSlotForLetterHint = false
+//                    isSelectingSlotForLetter2Hint = true
+//                    showQuestionMarksForHint()
+//
+//                dialog.dismiss()
+//            }
+//            builder.setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+//            val dialog = builder.create()
+//            dialog.show()
+//            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+//            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+//        }
+
+        // 🟢 الزر الأول: كشف حرف (تكلفة 1)
         binding.letter.setOnClickListener {
             playSound(R.raw.kick)
 
-            // 1. التحقق أولاً من وجود نقاط كافية قبل إظهار النافذة
-            if (hintViewModel.currentHints.value <= 0) {
-                Toast.makeText(this, "لا توجد نقاط كافية!", Toast.LENGTH_SHORT).show()
+            val cost = 1
+            val currentHints = hintViewModel.currentHints.value ?: 0
+
+            // 1. التحقق من وجود نقاط كافية قبل إظهار النافذة
+            if (currentHints < cost) {
+                Toast.makeText(this, "لا توجد نقاط كافية! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             val builder = AlertDialog.Builder(this)
             builder.setTitle("Hints")
-            builder.setMessage("Show one letter!\nCost : 1 hint")
+            builder.setMessage("Show one letter!\nCost : $cost hint")
 
             builder.setPositiveButton("OK") { dialog, _ ->
-                // 2. إظهار علامات الاستفهام فقط بدون تنفيذ الخصم هنا
+                // 2. تفعيل التحديد وإظهار علامات الاستفهام دون خصم الآن
                 isSelectingSlotForLetter2Hint = false
                 isSelectingSlotForLetterHint = true
                 showQuestionMarksForHint()
@@ -574,21 +630,32 @@ class QuizActivity : AppCompatActivity() {
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
         }
 
-        // 🟢 الزر الثاني: ينشط isSelectingSlotForLetter2Hint
+// 🟢 الزر الثاني: كشف حرف بالطريقة الثانية (تكلفة 1 أو حسب ما تحدده)
         binding.letter2.setOnClickListener {
+            playSound(R.raw.kick)
+
+            val cost = 1
+            val currentHints = hintViewModel.currentHints.value ?: 0
+
+            // 1. التحقق من وجود نقاط كافية
+            if (currentHints < cost) {
+                Toast.makeText(this, "لا توجد نقاط كافية! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val builder = AlertDialog.Builder(this)
             builder.setTitle("Hints")
-            builder.setMessage("Show one letter!\nCost : 1 hint")
+            builder.setMessage("Show one letter!\nCost : $cost hint")
 
             builder.setPositiveButton("OK") { dialog, _ ->
-
-                    isSelectingSlotForLetterHint = false
-                    isSelectingSlotForLetter2Hint = true
-                    showQuestionMarksForHint()
-
+                isSelectingSlotForLetterHint = false
+                isSelectingSlotForLetter2Hint = true
+                showQuestionMarksForHint()
                 dialog.dismiss()
             }
+
             builder.setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+
             val dialog = builder.create()
             dialog.show()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
@@ -601,7 +668,7 @@ class QuizActivity : AppCompatActivity() {
             builder.setMessage("Remove the wrong letters!\nCost : 1 hint")
 
             builder.setPositiveButton("OK") { dialog, _ ->
-                handleHintUsage {
+                handleHintUsage(cost=2) {
                     val correctAnswer = currentLogo?.lo_name
                     if (!correctAnswer.isNullOrEmpty()) {
                         if (::lettersAdapter.isInitialized) {
@@ -634,6 +701,17 @@ class QuizActivity : AppCompatActivity() {
             dialog.show()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+        }
+    }
+
+    private fun applySkipHintIfUnlocked() {
+        val hintState = logoHintViewModel.currentLogoHintState.value
+        if (hintState?.skip == 1) {
+            val correctAnswer = currentLogo?.lo_name
+            if (!correctAnswer.isNullOrEmpty()) {
+                fillCorrectAnswerUI(correctAnswer)
+                currentLogo?.let { showCompletedLayout(it) }
+            }
         }
     }
 
@@ -1079,6 +1157,53 @@ class QuizActivity : AppCompatActivity() {
             }
         }
     }
+    // دالة تعبئة الإجابة الصحيحة كاملة في الخانات باللون الأصفر
+    private fun fillCorrectAnswerUI(correctAnswer: String) {
+        val cleanAnswer = correctAnswer.replace(" ", "").trim()
+        if (cleanAnswer.isEmpty() || answerSlots.isEmpty()) return
+
+        // 1. مسح الخانات المعبأة سابقاً (باستثناء الأحرف الثابتة إن وجدت)
+        for (i in answerSlots.indices) {
+            val tvSlot = answerSlots.getOrNull(i) ?: continue
+            if (tvSlot.currentTextColor != Color.YELLOW) {
+                tvSlot.text = ""
+            }
+        }
+
+        // 2. تعبئة الإجابة كاملة حرفاً بحرف وتلوينها باللون الأصفر
+        var slotIndex = 0
+        for (i in cleanAnswer.indices) {
+            // تخطي الخانات الفارغة (التي تمثل مسافات في answerSlots)
+            while (slotIndex < answerSlots.size && answerSlots[slotIndex] == null) {
+                slotIndex++
+            }
+
+            val tvSlot = answerSlots.getOrNull(slotIndex) ?: break
+            val correctChar = cleanAnswer[i].uppercaseChar()
+
+            tvSlot.text = correctChar.toString()
+            tvSlot.setTextColor(Color.YELLOW)
+
+            // إخفاء الحرف من شبكة الكيبورد السفلية إن وجد
+            val gridPosition = findAvailablePositionOfLetter(correctChar)
+            if (gridPosition != null) {
+                slotSourcePositions[slotIndex] = gridPosition
+                if (::lettersAdapter.isInitialized) {
+                    lettersAdapter.hideLetter(gridPosition)
+                }
+            }
+            slotIndex++
+        }
+    }
+
+    // دالة تحديث حالة الشعار كـ مكتمل محلياً وفي الـ ViewModel
+    private fun markLogoAsCompleted(logoId: Int) {
+        currentLogo?.lo_completed = "1"
+        currentLogosList.find { it._loid == logoId }?.lo_completed = "1"
+
+        // إرسال التحديث لـ ViewModel
+        logoHintViewModel.submitCorrectAnswer(logoId, 100, currentLevelId)
+    }
 
     private fun generateShuffledLetters(answer: String): List<Char> {
         val cleanAnswer = answer.replace(" ", "").uppercase().trim()
@@ -1112,12 +1237,23 @@ class QuizActivity : AppCompatActivity() {
         return lettersList.shuffled()
     }
 
-    private inline fun handleHintUsage(onHintUnlocked: () -> Unit) {
-        if (hintViewModel.currentHints.value > 0) {
-            hintViewModel.useHint()
+//    private inline fun handleHintUsage(onHintUnlocked: () -> Unit) {
+//        if (hintViewModel.currentHints.value > 0) {
+//            hintViewModel.useHint()
+//            onHintUnlocked()
+//        } else {
+//            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ!", Toast.LENGTH_SHORT).show()
+//        }
+//    }
+
+    private inline fun handleHintUsage(cost: Int = 1, crossinline onHintUnlocked: () -> Unit) {
+        val currentHints = hintViewModel.currentHints.value ?: 0
+
+        if (currentHints >= cost) {
+            hintViewModel.useHint(cost)
             onHintUnlocked()
         } else {
-            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()
         }
     }
 

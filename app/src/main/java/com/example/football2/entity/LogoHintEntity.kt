@@ -30,5 +30,9 @@ data class LogoHintEntity(
     val letter: Int?,
 
     @ColumnInfo(name = "lo_hi_player")
-    val player: Int?
+    val player: Int?,
+
+    // 🟢 الحقل والعمود الخاص بالتخطي
+    @ColumnInfo(name = "lo_hi_skip")
+    val skip: Int = 0
 )

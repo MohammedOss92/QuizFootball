@@ -295,12 +295,23 @@ class QuizActivity2 : AppCompatActivity() {
         dialog.show()
     }
 
-    private inline fun handleHintUsage(onHintUnlocked: () -> Unit) {
-        if (hintViewModel.currentHints.value > 0) {
-            hintViewModel.useHint()
+//    private inline fun handleHintUsage(onHintUnlocked: () -> Unit) {
+//        if (hintViewModel.currentHints.value > 0) {
+//            hintViewModel.useHint()
+//            onHintUnlocked()
+//        } else {
+//            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ!", Toast.LENGTH_SHORT).show()
+//        }
+//    }
+
+    private inline fun handleHintUsage(cost: Int = 1, crossinline onHintUnlocked: () -> Unit) {
+        val currentHints = hintViewModel.currentHints.value ?: 0
+
+        if (currentHints >= cost) {
+            hintViewModel.useHint(cost)
             onHintUnlocked()
         } else {
-            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()
         }
     }
 

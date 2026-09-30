@@ -21,9 +21,16 @@ class HintViewModel(private val hintRepository: HintRepository) : ViewModel() {
     }
 
     // استهلاك وسيلة مساعدة (عند الضغط على زر تلميح)
-    fun useHint() {
+    fun useHint2() {
         viewModelScope.launch {
             hintRepository.addUsedHint()
+            loadCurrentHints() // إعادة تحميل الرصيد المتبقي
+        }
+    }
+
+    fun useHint(cost: Int = 1) {
+        viewModelScope.launch {
+            hintRepository.addUsedHint(cost)
             loadCurrentHints() // إعادة تحميل الرصيد المتبقي
         }
     }

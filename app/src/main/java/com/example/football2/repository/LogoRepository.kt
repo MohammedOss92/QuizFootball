@@ -41,4 +41,13 @@ class LogoRepository(private val logoDao: LogoDao) {
     suspend fun getLogoById(logoId: Int): LogoEntity? = logoDao.getLogoById(logoId)
 
     suspend fun getQuestionText(logoId: Int): String? = logoDao.getLogoInfoById(logoId)
+
+
+
+
+
+
+    suspend fun addScore(amount: Int = 50) {
+        logoDao.addScorePoints(amount)
+    }
 }

@@ -198,4 +198,10 @@ class LogoHintViewModel(
             logoHintRepository.insertOrUpdateHint(updatedEntity)
         }
     }
+
+    fun skipedQues(logoId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            logoHintRepository.skipedQues(logoId)
+        }
+    }
 }
