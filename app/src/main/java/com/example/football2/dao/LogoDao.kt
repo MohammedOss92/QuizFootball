@@ -6,6 +6,17 @@ import com.example.football2.entity.LogoEntity
 @Dao
 interface LogoDao {
 
+    @Query("""
+        UPDATE logos 
+        SET lo_points = IFNULL(lo_points, 0) + :amount 
+        WHERE _loid = (SELECT _loid FROM logos WHERE lo_completed = '1' OR lo_completed = 1 LIMIT 1)
+    """)
+    suspend fun addScoreToFirstCompletedLogo(amount: Int)
+
+    // أو زيادة النقاط لشعار محدد برقم الـ ID
+    @Query("UPDATE logos SET lo_points = IFNULL(lo_points, 0) + :amount WHERE _loid = :logoId")
+    suspend fun addScoreToLogo(logoId: Int, amount: Int)
+
     @Query("SELECT SUM(lo_points) FROM logos WHERE lo_completed = 1 OR lo_completed = '1'")
     suspend fun getTotalScore(): Int?
 

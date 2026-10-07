@@ -204,4 +204,28 @@ class LogoHintViewModel(
             logoHintRepository.skipedQues(logoId)
         }
     }
+
+    // 🟢 حدث لمراقبة تغير السكور لتشغيل animateScoreCounter في الواجهة (fromValue -> toValue)
+    private val _scoreAnimationEvent = MutableLiveData<Pair<Int, Int>>()
+    val scoreAnimationEvent: LiveData<Pair<Int, Int>> = _scoreAnimationEvent
+
+    // 🟢 إضافة نقاط مشاهدة الإعلان
+    // 🟢 إضافة نقاط مشاهدة الإعلان فقط بدون حاجة لـ currentLogoId
+    fun addAdRewardScore(rewardAmount: Int = 50) {
+        viewModelScope.launch(Dispatchers.IO) {
+            // 1. قراءة السكور القديم قبل الزيادة
+            val oldScore = gameControlRepository.getTotalScore()
+
+            // 2. تحديث قاعدة البيانات بنقاط المكافأة (نمرر null للـ logoId)
+            val success = gameControlRepository.addRewardAdScore(null, rewardAmount)
+
+            if (success) {
+                // 3. قراءة السكور الجديد
+                val newScore = oldScore + rewardAmount
+
+                // 4. إرسال القيم للواجهة لتشغيل الأنيميشن
+                _scoreAnimationEvent.postValue(Pair(oldScore, newScore))
+            }
+        }
+    }
 }

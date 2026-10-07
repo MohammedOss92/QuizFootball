@@ -4,6 +4,8 @@ import com.example.football2.dao.HintDao
 import com.example.football2.dao.LevelDao
 import com.example.football2.dao.LogoDao
 import com.example.football2.dao.LogoHintDao
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class GameControlRepository(
     private val gameControlDao: GameControlDao,
@@ -69,6 +71,34 @@ class GameControlRepository(
             return true
         }
         return false
+    }
+
+    suspend fun getTotalScore(): Int {
+        return withContext(Dispatchers.IO) {
+            logoDao.getTotalScore() ?: 0
+        }
+    }
+
+    // 🟢 إضافة نقاط الإعلان المكافئ
+    suspend fun addRewardAdScore(logoId: Int?, rewardAmount: Int): Boolean {
+        return withContext(Dispatchers.IO) {
+            if (logoId != null) {
+                // إذا كان معروفا الشعار الحالي، زد عليه مباشرة
+                logoDao.addScoreToLogo(logoId, rewardAmount)
+                true
+            } else {
+                // إذا لم يوجد شعار حالي، أضف النقاط لأول شعار مكتمل
+                val completedLogos = logoDao.getCompletedLogosWithPoints()
+                if (completedLogos.isNotEmpty()) {
+                    val firstLogo = completedLogos.first()
+                    firstLogo.lo_points = (firstLogo.lo_points ?: 0) + rewardAmount
+                    logoDao.updateLogo(firstLogo)
+                    true
+                } else {
+                    false
+                }
+            }
+        }
     }
 
 }

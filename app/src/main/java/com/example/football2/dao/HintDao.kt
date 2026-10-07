@@ -17,6 +17,8 @@ interface HintDao {
     @Query("UPDATE hints SET total_hints = total_hints + :hints WHERE _hiid = 1")
     suspend fun addTotalHints(hints: Int)
 
+
+
 //    @Query("UPDATE hints SET used_hints = used_hints + 1 WHERE _hiid = 1")
 //    suspend fun addUsedHint()
 
