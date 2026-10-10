@@ -19,8 +19,7 @@ interface HintDao {
 
 
 
-//    @Query("UPDATE hints SET used_hints = used_hints + 1 WHERE _hiid = 1")
-//    suspend fun addUsedHint()
+
 
     // 🟢 إضافة параметр cost لزيادة used_hints بقيمة ديناميكية
     @Query("UPDATE hints SET used_hints = used_hints + :cost WHERE _hiid = 1")

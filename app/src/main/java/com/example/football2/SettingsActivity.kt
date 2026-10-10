@@ -49,6 +49,7 @@ import com.example.football2.repository.HintRepository
 import com.example.football2.repository.LogoHintRepository
 
 import com.example.football2.repository.LogoRepository
+import com.example.football2.repository.ScoreRepository
 
 import com.example.football2.viewModels.LogoHintViewModel
 
@@ -149,7 +150,7 @@ class SettingsActivity : AppCompatActivity() {
         val logoRepo = LogoRepository(database.logoDao())
 
         val hintRepo = HintRepository(database.hintDao()) // 👈 تم إضافة هذا
-
+        val scoreRepo = ScoreRepository(database.scoreDao()) // 👈 1. تأكد من إنشائه هنا
         val logoHintRepo = LogoHintRepository(database.logoHintDao())
 
         val gameControlRepo = GameControlRepository(
@@ -162,7 +163,8 @@ class SettingsActivity : AppCompatActivity() {
 
             database.hintDao(),
 
-            database.logoHintDao()
+            database.logoHintDao(),
+            database.scoreDao(),
 
         )
 
@@ -178,7 +180,9 @@ class SettingsActivity : AppCompatActivity() {
 
             logoHintRepository = logoHintRepo,
 
-            gameControlRepository = gameControlRepo
+            gameControlRepository = gameControlRepo,
+
+            scoreRepository = scoreRepo // 👈 أضف هذا السطر هنا لتجنب الانهيار نهائياً
 
         )
 
@@ -201,6 +205,7 @@ class SettingsActivity : AppCompatActivity() {
         setupClickListeners()
 
         loadRewardedAd()
+
         setupScoreObserver()
 
         // 🔴 2. تحديث العداد لأول مرة فور فتح الشاشة
@@ -274,8 +279,11 @@ private fun setupScoreObserver() {
 
                 if (isForScore) {
 
-                    logoHintViewModel.addAdRewardScore(50)
-
+//                    logoHintViewModel.addAdRewardScore(50)
+                    logoHintViewModel.addAdScoreReward(50) {
+                        // 🟢 يتم تنفيذ هذا الكود فور إضافة النقاط بنجاح وتحديث العداد العلوي
+                        updateHeaderCounter()
+                    }
 
 
                     Toast.makeText(this, "مبروك! حصلت على 50 نقطة 🎉", Toast.LENGTH_SHORT).show()
@@ -287,6 +295,8 @@ private fun setupScoreObserver() {
                         updateHeaderCounter()
 
                     }
+
+
 
                     Toast.makeText(this, "مبروك! حصلت على 1 مساعدة 🎉", Toast.LENGTH_SHORT).show()
 
@@ -316,7 +326,8 @@ private fun setupScoreObserver() {
 
         lifecycleScope.launch {
 
-            val totalScore = logoViewModel.getTotalScore()
+//            val totalScore = logoViewModel.getTotalScore()
+            val totalScore = logoHintViewModel.getTotalScore()
 
 
 

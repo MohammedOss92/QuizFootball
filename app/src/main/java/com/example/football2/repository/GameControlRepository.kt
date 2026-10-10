@@ -4,6 +4,7 @@ import com.example.football2.dao.HintDao
 import com.example.football2.dao.LevelDao
 import com.example.football2.dao.LogoDao
 import com.example.football2.dao.LogoHintDao
+import com.example.football2.dao.ScoreDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -12,11 +13,13 @@ class GameControlRepository(
     private val logoDao: LogoDao,
     private val levelDao: LevelDao,
     private val hintDao: HintDao,
-    private val logoHintDao: LogoHintDao
+    private val logoHintDao: LogoHintDao,
+    private val scoreDao: ScoreDao
 ) {
 
     // دالة لحل الشعار وفحص حالة المستوى فوراً
     suspend fun completeLogoAndCheckLevel(logoId: Int, points: Int, levelId: Int) {
+        scoreDao.addTotalScore(points)
         gameControlDao.completeLogoAndCheckLevel(logoDao, levelDao, logoId, points, levelId)
     }
 
@@ -43,7 +46,23 @@ class GameControlRepository(
         }
         return false
     }
+    suspend fun unlockLevelManuallyS(levelId: Int, cost: Int = 500): Boolean {
+        // 1. جلب النقاط الحالية من الجدول العام app_score
+        val currentScore = scoreDao.getTotalScores() ?: 0
 
+        // 2. التحقق مما إذا كان رصيد المستخدم يكفي للتكلفة
+        if (currentScore >= cost) {
+            // 3. خصم التكلفة مباشرة من الجدول العام (تمرير القيمة بالسالب)
+            scoreDao.addTotalScore(-cost)
+
+            // 4. فتح المستوى بعد إتمام الخصم بنجاح
+            levelDao.unlockLevel(levelId)
+            return true
+        }
+
+        // إذا لم يكن الرصيد كافياً
+        return false
+    }
 
     suspend fun unlockLevelManually(levelId: Int, cost: Int = 500): Boolean {
         val currentScore = logoDao.getTotalScore() ?: 0

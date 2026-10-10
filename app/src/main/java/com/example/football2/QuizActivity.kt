@@ -30,6 +30,7 @@ import com.example.football2.repository.GameControlRepository
 import com.example.football2.repository.HintRepository
 import com.example.football2.repository.LogoHintRepository
 import com.example.football2.repository.LogoRepository
+import com.example.football2.repository.ScoreRepository
 import com.example.football2.viewModels.HintViewModel
 import com.example.football2.viewModels.LogoHintViewModel
 import com.example.football2.viewModels.LogoViewModel
@@ -73,19 +74,23 @@ class QuizActivity : AppCompatActivity() {
         val logoRepo = LogoRepository(database.logoDao())
         val hintRepo = HintRepository(database.hintDao())
         val logoHintRepo = LogoHintRepository(database.logoHintDao())
+        val scoreRepo = ScoreRepository(database.scoreDao())
         val gameControlRepo = GameControlRepository(
             database.gameControlDao(),
             database.logoDao(),
             database.levelDao(),
             database.hintDao(),
-            database.logoHintDao()
+            database.logoHintDao(),
+            database.scoreDao(),
+
         )
 
         val factory = ViewModelFactory(
             logoRepository = logoRepo,
             hintRepository = hintRepo,
             logoHintRepository = logoHintRepo,
-            gameControlRepository = gameControlRepo
+            gameControlRepository = gameControlRepo,
+            scoreRepository = scoreRepo // 👈 هذا هو المكان الصحيح لتمريره لكي يستلمه LogoHintViewModel
         )
 
         logoViewModel = ViewModelProvider(this, factory)[LogoViewModel::class.java]

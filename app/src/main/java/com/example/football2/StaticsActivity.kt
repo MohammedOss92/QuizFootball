@@ -16,12 +16,16 @@ import com.example.football2.repository.GameControlRepository
 import com.example.football2.repository.HintRepository
 import com.example.football2.repository.LogoHintRepository
 import com.example.football2.repository.LogoRepository
+import com.example.football2.repository.ScoreRepository
+import com.example.football2.viewModels.LogoHintViewModel
 import com.example.football2.viewModels.LogoViewModel
 import com.example.football2.viewModels.ViewModelFactory
 import kotlinx.coroutines.launch
 
 class StaticsActivity : AppCompatActivity() {
     private lateinit var logoViewModel: LogoViewModel
+    private lateinit var logoHintViewModel: LogoHintViewModel
+
     private var currentDisplayedScore = 0
 
 
@@ -33,23 +37,27 @@ class StaticsActivity : AppCompatActivity() {
         val database = AppDatabase.getDatabase(this)
         val logoRepo = LogoRepository(database.logoDao())
         val hintRepo = HintRepository(database.hintDao())
+        val scoreRebo = ScoreRepository(database.scoreDao())
         val logoHintRepo = LogoHintRepository(database.logoHintDao())
         val gameControlRepo = GameControlRepository(
             database.gameControlDao(),
             database.logoDao(),
             database.levelDao(),
             database.hintDao(),
-            database.logoHintDao()
+            database.logoHintDao(),
+            database.scoreDao(),
         )
 
         val factory = ViewModelFactory(
             logoRepository = logoRepo,
             hintRepository = hintRepo,
             logoHintRepository = logoHintRepo,
-            gameControlRepository = gameControlRepo
+            gameControlRepository = gameControlRepo,
+            scoreRepository = scoreRebo
         )
 
         logoViewModel = ViewModelProvider(this, factory)[LogoViewModel::class.java]
+        logoHintViewModel = ViewModelProvider(this, factory)[LogoHintViewModel::class.java]
 
 
 
@@ -62,7 +70,8 @@ class StaticsActivity : AppCompatActivity() {
 
     private fun updateHeaderCounter() {
         lifecycleScope.launch {
-            val totalScore = logoViewModel.getTotalScore()
+//            val totalScore = logoViewModel.getTotalScore()
+            val totalScore = logoHintViewModel.getTotalScore()
 
             // 1. العثور على الـ Toolbar المضمن
             val toolbarView = findViewById<View>(R.id.toolbar)

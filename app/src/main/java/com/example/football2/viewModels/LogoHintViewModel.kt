@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.football2.entity.LogoHintEntity
 import com.example.football2.repository.GameControlRepository
 import com.example.football2.repository.LogoHintRepository
+import com.example.football2.repository.ScoreRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class LogoHintViewModel(
     private val logoHintRepository: LogoHintRepository,
-    private val gameControlRepository: GameControlRepository
+    private val gameControlRepository: GameControlRepository,
+    private val scoreRepository: ScoreRepository
 ) : ViewModel() {
 
     private val _currentLogoHintState = MutableStateFlow<LogoHintEntity?>(null)
@@ -227,5 +229,22 @@ class LogoHintViewModel(
                 _scoreAnimationEvent.postValue(Pair(oldScore, newScore))
             }
         }
+    }
+
+    // إضافة نقاط من الإعلان وتحديث واجهة المستخدم عند النجاح
+    fun addAdScoreReward(amount: Int = 50, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            scoreRepository.addScore(amount)
+            onSuccess()
+        }
+    }
+
+    // جلب الرصيد الحالي للسكور العام
+    suspend fun getCurrentScore(): Int = scoreRepository.getCurrentScoreCount()
+
+    suspend fun getTotalScore(): Int {
+        //val questionsScore = logoRepository.getTotalScore() // أو الـ logoDao مباشرة حسب هيكلك
+        val generalAdScore = scoreRepository.getCurrentScore()
+        return /*questionsScore +*/ generalAdScore
     }
 }

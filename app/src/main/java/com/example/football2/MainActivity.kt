@@ -24,8 +24,11 @@ import com.example.football2.db.AppDatabase
 import com.example.football2.repository.GameControlRepository
 import com.example.football2.repository.HintRepository
 import com.example.football2.repository.LevelRepository
+import com.example.football2.repository.LogoHintRepository
 import com.example.football2.repository.LogoRepository
+import com.example.football2.repository.ScoreRepository
 import com.example.football2.viewModels.LevelViewModel
+import com.example.football2.viewModels.LogoHintViewModel
 import com.example.football2.viewModels.LogoViewModel
 import com.example.football2.viewModels.ViewModelFactory
 import kotlinx.coroutines.launch
@@ -34,6 +37,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var logoViewModel: LogoViewModel
+    private lateinit var logoHintViewModel: LogoHintViewModel
+
     private var currentLevelName: String = ""
 
     private var currentDisplayedScore: Int = 0
@@ -67,19 +72,26 @@ class MainActivity : AppCompatActivity() {
 
         val logoRepo = LogoRepository(database.logoDao())
         val hintRepo = HintRepository(database.hintDao())
+        val logoHintRepo = LogoHintRepository(database.logoHintDao()) // 👈 تأكد من إنشائه
+        val scoreRepo = ScoreRepository(database.scoreDao()) // 👈 تأكد من إنشاء مستودع النقاط
         val gameControlRepo = GameControlRepository(
             database.gameControlDao(),
             database.logoDao(),
             database.levelDao(),
             database.hintDao(),
-            database.logoHintDao()
+            database.logoHintDao(),
+            database.scoreDao()
         )
 
         val factory = ViewModelFactory(
             logoRepository = logoRepo,
             hintRepository = hintRepo,
-            gameControlRepository = gameControlRepo
+            logoHintRepository = logoHintRepo, // 👈 ⚠️ أضفه هنا لمنع الانهيار
+            gameControlRepository = gameControlRepo,
+            scoreRepository = scoreRepo // 👈 ⚠️ أضفه هنا أيضاً لكي يعمل الـ Score في الواجهة الرئيسية
         )
+
+        logoHintViewModel = ViewModelProvider(this, factory)[LogoHintViewModel::class.java]
         logoViewModel = ViewModelProvider(this, factory)[LogoViewModel::class.java]
 
         setupToolbar()
@@ -88,6 +100,9 @@ class MainActivity : AppCompatActivity() {
 
         // 2. تفعيل المراقبة الحية للبيانات
         observeViewModel()
+        lifecycleScope.launch {
+            database.scoreDao().initializeScoreRow()
+        }
     }
 
     private fun setupToolbar() {
@@ -125,11 +140,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+//    private fun updateHeaderCounter() {
+//
+//
+//        lifecycleScope.launch {
+//            val totalScore = logoViewModel.getTotalScore()
+//
+//            val tvCounterValue = binding.titleBar1.findViewById<TextView>(R.id.tvCounterValue)
+//                ?: binding.titleBar1.findViewById<TextView>(R.id.scoreValue)
+//            val tvCounterLabel = binding.titleBar1.findViewById<TextView>(R.id.tvCounterLabel)
+//                ?: binding.titleBar1.findViewById<TextView>(R.id.scoreTitle)
+//
+//            tvCounterValue?.text = String.format(java.util.Locale.ENGLISH, "%03d", totalScore)
+//            tvCounterValue?.setTextColor(Color.parseColor("#FF4D4D"))
+//
+//            tvCounterLabel?.text = "SCORE"
+//            tvCounterLabel?.setTextColor(Color.parseColor("#FF4D4D"))
+//
+//            // 🟢 تطبيق الحركة للعداد
+//            if (tvCounterValue != null) {
+//                animateScoreCounter(
+//                    textView = tvCounterValue,
+//                    fromValue = currentDisplayedScore,
+//                    toValue = totalScore
+//                )
+//                // تحديث القيمة الحالية لتكون المرجع للمرة القادمة
+//                currentDisplayedScore = totalScore
+//            }
+//        }
+//    }
+
     private fun updateHeaderCounter() {
-
-
         lifecycleScope.launch {
-            val totalScore = logoViewModel.getTotalScore()
+            // 🟢 الآن هذه الدالة في الViewModel ستجلب (نقاط الأسئلة + نقاط الإعلانات من الجدول الجديد) تلقائياً
+//            val totalScore = logoViewModel.getTotalScore()
+            val totalScore = logoHintViewModel.getTotalScore()
 
             val tvCounterValue = binding.titleBar1.findViewById<TextView>(R.id.tvCounterValue)
                 ?: binding.titleBar1.findViewById<TextView>(R.id.scoreValue)
@@ -142,14 +187,13 @@ class MainActivity : AppCompatActivity() {
             tvCounterLabel?.text = "SCORE"
             tvCounterLabel?.setTextColor(Color.parseColor("#FF4D4D"))
 
-            // 🟢 تطبيق الحركة للعداد
+            // تطبيق الحركة للعداد
             if (tvCounterValue != null) {
                 animateScoreCounter(
                     textView = tvCounterValue,
                     fromValue = currentDisplayedScore,
                     toValue = totalScore
                 )
-                // تحديث القيمة الحالية لتكون المرجع للمرة القادمة
                 currentDisplayedScore = totalScore
             }
         }
@@ -223,7 +267,7 @@ class MainActivity : AppCompatActivity() {
                 logosActivityLauncher.launch(intent)
             } else {
                 // 🟢 نافذة واحدة تجمع شرط الحل المجاني وخيار الشراء بالنقاط
-                val unlockCost = 500
+                val unlockCost = 300
                 val levelId = selectedLevel.level.leid ?: return@LevelAdapter
 
                 AlertDialog.Builder(this)

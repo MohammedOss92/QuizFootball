@@ -113,7 +113,8 @@ class QuizActivity3 : AppCompatActivity() {
                 database.logoDao(),
                 database.levelDao(),
                 database.hintDao(),
-                database.logoHintDao()
+                database.logoHintDao(),
+                database.scoreDao()
             )
 
         val factory =
