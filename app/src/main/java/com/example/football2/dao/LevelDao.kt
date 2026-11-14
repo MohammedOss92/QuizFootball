@@ -54,13 +54,22 @@ interface LevelDao {
     suspend fun getLevelsW2ithStats(): List<LevelWithStats>
 
 
+//    @Query("""
+//        SELECT levels.*,
+//        (SELECT SUM(lo_points) FROM logos WHERE lo_level = levels.le_web_id AND lo_completed = 1) AS level_score,
+//        (SELECT COUNT(_loid) FROM logos WHERE lo_level = levels.le_web_id) AS logos_count,
+//        (SELECT COUNT(_loid) FROM logos WHERE lo_level = levels.le_web_id AND lo_completed = 1) AS completed_logos_count
+//        FROM levels ORDER BY le_order ASC
+//    """)
+//    fun getLevelsWithStats(): Flow<List<LevelWithStats>>
+
     @Query("""
-        SELECT levels.*, 
-        (SELECT SUM(lo_points) FROM logos WHERE lo_level = levels.le_web_id AND lo_completed = 1) AS level_score,
-        (SELECT COUNT(_loid) FROM logos WHERE lo_level = levels.le_web_id) AS logos_count,
-        (SELECT COUNT(_loid) FROM logos WHERE lo_level = levels.le_web_id AND lo_completed = 1) AS completed_logos_count
-        FROM levels ORDER BY le_order ASC
-    """)
+    SELECT levels.*, 
+    (SELECT SUM(lo_points) FROM logos WHERE lo_level = levels.le_web_id AND lo_completed = '1') AS level_score,
+    (SELECT COUNT(_loid) FROM logos WHERE lo_level = levels.le_web_id) AS logos_count,
+    (SELECT COUNT(_loid) FROM logos WHERE lo_level = levels.le_web_id AND lo_completed = '1') AS completed_logos_count
+    FROM levels ORDER BY le_order ASC
+""")
     fun getLevelsWithStats(): Flow<List<LevelWithStats>>
 
     @Transaction

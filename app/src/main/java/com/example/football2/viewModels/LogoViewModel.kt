@@ -111,4 +111,72 @@ class LogoViewModel(private val logoRepository: LogoRepository, private val hint
         }
     }
 
+
+//
+//    fun onHintClicked(logoId: Int) {
+//        viewModelScope.launch {
+//            logoRepository.deductHintPoints(logoId)
+//        }
+//    }
+//
+//    fun onSkipClicked(logoId: Int) {
+//        viewModelScope.launch {
+//            logoRepository.deductSkipPoints(logoId)
+//        }
+//    }
+//
+//    fun onLogoAnsweredCorrectly(logoId: Int, finalEarnedPoints: Int) {
+//        viewModelScope.launch {
+//            logoRepository.handleLogoCorrectAnswer(logoId, finalEarnedPoints)
+//        }
+//    }
+//
+//    fun tryUnlockLevel(levelCost: Int, onSuccess: () -> Unit, onFail: () -> Unit) {
+//        viewModelScope.launch {
+//            logoRepository.unlockLevel(levelCost, onSuccess, onFail)
+//        }
+//    }
+
+
+    // متغير مؤقت لتتبع نقاط الشعار الحالي في الذاكرة أثناء اللعب
+    private var currentLogoPoints: Int = 100
+
+    // تهيئة النقاط عند تحميل الشعار الجديد (مثلاً تبدأ دائماً بـ 100)
+    fun initLogoPoints(initialPoints: Int = 100) {
+        currentLogoPoints = initialPoints
+    }
+
+    // عند الضغط على تلميح (خصم مؤقت في الذاكرة + تحديث قاعدة البيانات للشعار)
+    fun onHintClicked(logoId: Int) {
+        // خصم 10 نقاط مؤقتاً بشرط ألا تقل عن 10
+        currentLogoPoints = maxOf(currentLogoPoints - 10, 10)
+
+        viewModelScope.launch {
+            logoRepository.deductHintPoints(logoId)
+        }
+    }
+
+    // عند الضغط على تخطي
+    fun onSkipClicked(logoId: Int) {
+        currentLogoPoints = maxOf(currentLogoPoints - 50, 10)
+
+        viewModelScope.launch {
+            logoRepository.deductSkipPoints(logoId)
+        }
+    }
+
+    // عند الإجابة الصحيحة: نرسل القيمة المؤقتة الحالية (التي تم خصم التلميحات منها) لتثبيتها
+    fun onAnswerSubmitted(logoId: Int) {
+        viewModelScope.launch {
+            logoRepository.handleLogoCorrectAnswer(logoId, currentLogoPoints)
+        }
+    }
+
+    // محاولة فتح مستوى مغلق
+    fun tryUnlockLevel(levelCost: Int, onSuccess: () -> Unit, onFail: () -> Unit) {
+        viewModelScope.launch {
+            logoRepository.unlockLevel(levelCost, onSuccess, onFail)
+        }
+    }
+
 }

@@ -103,5 +103,12 @@ interface LogoDao {
     @Query("UPDATE logos SET lo_points = lo_points + :amount WHERE _loid = (SELECT _loid FROM logos WHERE lo_completed = 1 OR lo_completed = '1' LIMIT 1)")
     suspend fun addScorePoints(amount: Int)
 
+    @Query("UPDATE logos SET lo_completed = '1', lo_points = :earnedPoints WHERE _loid = :logoId")
+    suspend fun markLogoCompleted(logoId: Int, earnedPoints: Int)
+
+    // دالة لتنقيص نقاط الشعار الحالي مباشرة عند استخدام التلميح أو التخطي
+    @Query("UPDATE logos SET lo_points = MAX(lo_points - :deductAmount, :minPoints) WHERE _loid = :logoId")
+    suspend fun deductLogoPoints(logoId: Int, deductAmount: Int, minPoints: Int = 10)
+
 
 }

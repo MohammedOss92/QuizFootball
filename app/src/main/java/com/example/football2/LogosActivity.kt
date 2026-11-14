@@ -46,7 +46,7 @@ class LogosActivity : AppCompatActivity() {
         val database = AppDatabase.getDatabase(this)
 
 
-        val logoRepo = LogoRepository(database.logoDao())
+        val logoRepo = LogoRepository(database.logoDao(),database.scoreDao())
         val hintRepo = HintRepository(database.hintDao())
         val logoHintRepo = LogoHintRepository(database.logoHintDao()) // 👈 تأكد من إنشاء هذا
         val scoreRepo = ScoreRepository(database.scoreDao())

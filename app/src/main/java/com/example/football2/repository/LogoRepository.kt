@@ -1,9 +1,10 @@
 package com.example.football2.repository
 
 import com.example.football2.dao.LogoDao
+import com.example.football2.dao.ScoreDao
 import com.example.football2.entity.LogoEntity
 
-class LogoRepository(private val logoDao: LogoDao) {
+class LogoRepository(private val logoDao: LogoDao,private val scoreDao: ScoreDao) {
 
     suspend fun getTotalScore(): Int = logoDao.getTotalScore() ?: 0
 
@@ -49,5 +50,38 @@ class LogoRepository(private val logoDao: LogoDao) {
 
     suspend fun addScore(amount: Int = 50) {
         logoDao.addScorePoints(amount)
+    }
+
+    // خصم نقاط التلميح للشعار الحالي
+    suspend fun deductHintPoints(logoId: Int) {
+        logoDao.deductLogoPoints(logoId, deductAmount = 10, minPoints = 10)
+    }
+
+    // خصم نقاط التخطي للشعار الحالي
+    suspend fun deductSkipPoints(logoId: Int) {
+        logoDao.deductLogoPoints(logoId, deductAmount = 50, minPoints = 10)
+    }
+
+    // عند الإجابة الصحيحة: حفظ الشعار المكتمل وإضافة رصيده للهيدر العام
+    suspend fun handleLogoCorrectAnswer(logoId: Int, finalEarnedPoints: Int) {
+        logoDao.markLogoCompleted(logoId, finalEarnedPoints)
+        scoreDao.addTotalScore(finalEarnedPoints)
+    }
+
+    // فتح مستوى مغلق مع التحقق من توفر الرصيد الكافي في الهيدر العام
+    suspend fun unlockLevel(levelCost: Int, onSuccess: () -> Unit, onFail: () -> Unit) {
+        // يمكنك جلب الرصيد الحالي أولاً للتأكد
+        // (إذا كان لديك دالة في scoreDao تُرجع الـ Score الحالي)
+        // أو الاعتماد على دالة الخصم المشروطة في الـ SQL
+
+        val affectedRows = scoreDao.deductGeneralScore(levelCost)
+
+        if (affectedRows > 0) {
+            // تم الخصم بنجاح (الرصيد كان كافياً)
+            onSuccess()
+        } else {
+            // الرصيد غير كافٍ
+            onFail()
+        }
     }
 }

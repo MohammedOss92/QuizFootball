@@ -22,4 +22,11 @@ interface ScoreDao {
 
     @Query("SELECT COALESCE(total_score, 0) FROM app_score WHERE _scid = 1 LIMIT 1")
     suspend fun getCurrentScoreCount(): Int
+
+    // لجلب الرصيد الحالي للتحقق منه عند الحاجة
+    @Query("SELECT total_score FROM app_score WHERE _scid = 1")
+    suspend fun getCurrentScore(): Int?
+
+    @Query("UPDATE app_score SET total_score = total_score - :cost WHERE _scid = 1 AND total_score >= :cost")
+    suspend fun deductGeneralScore(cost: Int): Int // يمكنك فحص عدد الصفوف المتأثرة للتأكد من توفر الرصيد
 }

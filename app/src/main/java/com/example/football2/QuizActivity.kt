@@ -71,7 +71,7 @@ class QuizActivity : AppCompatActivity() {
         currentLevelId = intent.getIntExtra("LEVEL_ID", 0)
 
         val database = AppDatabase.getDatabase(this)
-        val logoRepo = LogoRepository(database.logoDao())
+        val logoRepo = LogoRepository(database.logoDao(),database.scoreDao())
         val hintRepo = HintRepository(database.hintDao())
         val logoHintRepo = LogoHintRepository(database.logoHintDao())
         val scoreRepo = ScoreRepository(database.scoreDao())
@@ -96,7 +96,8 @@ class QuizActivity : AppCompatActivity() {
         logoViewModel = ViewModelProvider(this, factory)[LogoViewModel::class.java]
         hintViewModel = ViewModelProvider(this, factory)[HintViewModel::class.java]
         logoHintViewModel = ViewModelProvider(this, factory)[LogoHintViewModel::class.java]
-
+// 1. تهيئة نقاط الشعار عند بدء السؤال (مثلاً يبدأ بـ 100)
+        logoViewModel.initLogoPoints(100)
         logoViewModel.loadLogosForLevel(currentLevelId)
         hintViewModel.loadCurrentHints()
 
@@ -104,6 +105,7 @@ class QuizActivity : AppCompatActivity() {
         setupActions()
 
         logoHintViewModel.loadHintStateForLogo(currentLogoId)
+
     }
 
 
