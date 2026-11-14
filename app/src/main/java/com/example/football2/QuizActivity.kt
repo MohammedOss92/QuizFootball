@@ -59,7 +59,7 @@ class QuizActivity : AppCompatActivity() {
     private var isSelectingSlotForLetter2Hint = false
 
     private var isWhistlePlayedForCurrentLogo = false
-
+    private var hintsUsedCount = 0
     private var currentLogosList: List<LogoEntity> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,8 +96,7 @@ class QuizActivity : AppCompatActivity() {
         logoViewModel = ViewModelProvider(this, factory)[LogoViewModel::class.java]
         hintViewModel = ViewModelProvider(this, factory)[HintViewModel::class.java]
         logoHintViewModel = ViewModelProvider(this, factory)[LogoHintViewModel::class.java]
-// 1. تهيئة نقاط الشعار عند بدء السؤال (مثلاً يبدأ بـ 100)
-        logoViewModel.initLogoPoints(100)
+
         logoViewModel.loadLogosForLevel(currentLevelId)
         hintViewModel.loadCurrentHints()
 
@@ -1095,6 +1094,7 @@ class QuizActivity : AppCompatActivity() {
                     currentLogo?.let { showCompletedLayout(it) }
                 }, 300)
 
+
             } else {
                 if (hintViewModel.currentHints.value > 0) {
                     hintViewModel.useHint()
@@ -1124,7 +1124,7 @@ class QuizActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkAnswerComplete() {
+    private fun checkAnswerComplete2() {
         val currentEnteredAnswer = answerSlots.map { it?.text ?: "" }.joinToString("").trim()
         val realAnswer = currentLogo?.lo_name?.replace(" ", "")?.trim() ?: ""
 
@@ -1139,6 +1139,54 @@ class QuizActivity : AppCompatActivity() {
                 hintViewModel.rewardHints(2)
                 Toast.makeText(applicationContext, "+2 Hints!", Toast.LENGTH_SHORT).show()
                 logoHintViewModel.submitCorrectAnswer(currentLogoId, 100, currentLevelId)
+
+                binding.root.postDelayed({
+                    currentLogo?.let { showCompletedLayout(it) }
+                }, 300)
+
+            } else {
+                if (hintViewModel.currentHints.value > 0) {
+                    hintViewModel.useHint()
+                    Toast.makeText(applicationContext, "-1 Hint!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(applicationContext, "إجابة خاطئة!", Toast.LENGTH_SHORT).show()
+                }
+
+                playSound(R.raw.wrong_crowd)
+                binding.wrong.visibility = View.VISIBLE
+
+                binding.root.postDelayed({
+                    binding.wrong.visibility = View.GONE
+                    for (i in answerSlots.indices) {
+                        removeLetterFromAnswer(i)
+                    }
+                }, 1500)
+            }
+        }
+    }
+
+    private fun checkAnswerComplete() {
+        val currentEnteredAnswer = answerSlots.map { it?.text ?: "" }.joinToString("").trim()
+        val realAnswer = currentLogo?.lo_name?.replace(" ", "")?.trim() ?: ""
+
+        if (currentEnteredAnswer.length == realAnswer.length) {
+            if (currentEnteredAnswer.equals(realAnswer, ignoreCase = true)) {
+                playSound(R.raw.right_crowd)
+
+                // 1. تحديث الشعار الحالي في الذاكرة والقائمة المحلية فوراً
+                currentLogo?.lo_completed = "1"
+                currentLogosList.find { it._loid == currentLogoId }?.lo_completed = "1"
+
+                hintViewModel.rewardHints(2)
+                Toast.makeText(applicationContext, "+2 Hints!", Toast.LENGTH_SHORT).show()
+
+                // 🟢 2. الحساب الصحيح والآمن بدون أخطاء مطبعية
+                val finalPoints = maxOf(100 - (hintsUsedCount * 10), 10)
+
+                // 🟢 3. إرسال النقاط المخفضة (finalPoints) لتضاف لجدول الـ Score ولنقاط الشعار معاً
+                logoHintViewModel.submitCorrectAnswer(currentLogoId, finalPoints, currentLevelId)
+
+
 
                 binding.root.postDelayed({
                     currentLogo?.let { showCompletedLayout(it) }
@@ -1204,12 +1252,23 @@ class QuizActivity : AppCompatActivity() {
     }
 
     // دالة تحديث حالة الشعار كـ مكتمل محلياً وفي الـ ViewModel
-    private fun markLogoAsCompleted(logoId: Int) {
+    private fun markLogoAsC2ompleted(logoId: Int) {
         currentLogo?.lo_completed = "1"
         currentLogosList.find { it._loid == logoId }?.lo_completed = "1"
 
         // إرسال التحديث لـ ViewModel
         logoHintViewModel.submitCorrectAnswer(logoId, 100, currentLevelId)
+    }
+
+    private fun markLogoAsCompleted(logoId: Int) {
+        currentLogo?.lo_completed = "1"
+        currentLogosList.find { it._loid == logoId }?.lo_completed = "1"
+
+        // 🟢 حساب النقاط المخفضة بناءً على عدد المساعدات (تنقص 10 عن كل مساعدة، بحد أدنى 10)
+        val finalPoints = maxOf(100 - (hintsUsedCount * 10), 10)
+
+        // إرسال التحديث لـ ViewModel بالنقاط المخفضة الجديدة
+        logoHintViewModel.submitCorrectAnswer(logoId, finalPoints, currentLevelId)
     }
 
     private fun generateShuffledLetters(answer: String): List<Char> {
@@ -1258,6 +1317,10 @@ class QuizActivity : AppCompatActivity() {
 
         if (currentHints >= cost) {
             hintViewModel.useHint(cost)
+
+            // 🟢 أضف هذا السطر هنا فوراً لكي يرتفع عداد المساعدات عند كل استهلاك
+            hintsUsedCount++
+
             onHintUnlocked()
         } else {
             Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()

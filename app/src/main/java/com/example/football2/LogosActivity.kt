@@ -33,7 +33,7 @@ class LogosActivity : AppCompatActivity() {
     private var currentLevelName: String = "LOGOS"
 
     private var currentDisplayedScore: Int = 0
-
+    private var hintsUsedCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
