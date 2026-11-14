@@ -35,7 +35,7 @@ class StaticsActivity : AppCompatActivity() {
 
         // 1. إعداد الـ Repositories والـ ViewModel
         val database = AppDatabase.getDatabase(this)
-        val logoRepo = LogoRepository(database.logoDao())
+        val logoRepo = LogoRepository(database.logoDao(),database.scoreDao())
         val hintRepo = HintRepository(database.hintDao())
         val scoreRebo = ScoreRepository(database.scoreDao())
         val logoHintRepo = LogoHintRepository(database.logoHintDao())

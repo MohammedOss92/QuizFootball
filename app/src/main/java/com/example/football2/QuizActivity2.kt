@@ -43,7 +43,7 @@ class QuizActivity2 : AppCompatActivity() {
         currentLevelId = intent.getIntExtra("LEVEL_ID", 0)
 
         val database = AppDatabase.getDatabase(this)
-        val logoRepo = LogoRepository(database.logoDao())
+        val logoRepo = LogoRepository(database.logoDao(),database.scoreDao())
         val hintRepo = HintRepository(database.hintDao())
         val logoHintRepo = LogoHintRepository(database.logoHintDao())
         val gameControlRepo = GameControlRepository(

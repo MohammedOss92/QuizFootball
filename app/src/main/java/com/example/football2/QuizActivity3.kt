@@ -94,7 +94,7 @@ class QuizActivity3 : AppCompatActivity() {
 
         val logoRepo =
             LogoRepository(
-                database.logoDao()
+                database.logoDao(),database.scoreDao()
             )
 
         val hintRepo =

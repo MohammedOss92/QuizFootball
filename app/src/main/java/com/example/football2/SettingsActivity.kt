@@ -147,7 +147,7 @@ class SettingsActivity : AppCompatActivity() {
 
 // 1. إنشاء كافة الـ Repositories المطلوبة
 
-        val logoRepo = LogoRepository(database.logoDao())
+        val logoRepo = LogoRepository(database.logoDao(),database.scoreDao())
 
         val hintRepo = HintRepository(database.hintDao()) // 👈 تم إضافة هذا
         val scoreRepo = ScoreRepository(database.scoreDao()) // 👈 1. تأكد من إنشائه هنا
