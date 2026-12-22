@@ -48,7 +48,8 @@ class QuizActivity : AppCompatActivity() {
     private var currentLogoId: Int = 0
     private var currentLevelId: Int = 0
     private var currentLogo: LogoEntity? = null
-
+    private var pendingLetterHintCost = 1
+    private var pendingLetterHintScoreCost = 10
     private lateinit var lettersAdapter: LettersAdapter
     private val answerSlots = ArrayList<TextView?>()
     private val slotSourcePositions = HashMap<Int, Int>()
@@ -420,6 +421,193 @@ class QuizActivity : AppCompatActivity() {
     }
 
     private fun setupActions() {
+        binding.skip.setOnClickListener {
+            val currentHintState = logoHintViewModel.currentLogoHintState.value
+            val isSkipUnlocked = currentHintState?.skip == 1
+            val correctAnswer = currentLogo?.lo_name ?: ""
+
+            if (isSkipUnlocked) {
+                fillCorrectAnswerUI(correctAnswer)
+                currentLogo?.let { showCompletedLayout(it) }
+            } else {
+                val skipCost = 5
+                val skipScoreCost = 50
+
+                AlertDialog.Builder(this)
+                    .setTitle("Skip Question")
+                    .setMessage("Solve and show the full answer!\nCost : $skipCost hints")
+                    .setPositiveButton("OK") { dialog, _ ->
+                        handleHintUsage(cost = skipCost, scoreCost = skipScoreCost) {
+                            logoHintViewModel.skipedQues(currentLogoId)
+                            markLogoAsCompleted(currentLogoId)
+                            fillCorrectAnswerUI(correctAnswer)
+                            playSound(R.raw.right_crowd)
+                            binding.root.postDelayed({
+                                currentLogo?.let { showCompletedLayout(it) }
+                            }, 500)
+                            Toast.makeText(this, "تم تخطي السؤال وإظهار الإجابة!", Toast.LENGTH_SHORT).show()
+                        }
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+                    .create()
+                    .apply {
+                        show()
+                        getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+                        getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+                    }
+            }
+        }
+
+        binding.titleBar.findViewById<ImageButton>(R.id.back2)?.setOnClickListener {
+            finish()
+        }
+
+        binding.facebook.setOnClickListener {
+            handleHintUsage(cost = 1, scoreCost = 10) {
+                logoHintViewModel.unlockFacebookHint(currentLogoId)
+                Toast.makeText(this, "تم فتح تلميح فيسبوك", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.info.setOnClickListener {
+            val currentHintState = logoHintViewModel.currentLogoHintState.value
+            val isInfoUnlocked = currentHintState?.info == 1
+            val infoMessage = currentLogo?.lo_info ?: "لا توجد معلومات متاحة لهذا النادي"
+
+            if (isInfoUnlocked) {
+                showBlackCustomDialog(infoMessage, R.drawable.wikipedia_pressed)
+            } else {
+                val infoCost = 2
+                val infoScoreCost = 20
+
+                AlertDialog.Builder(this)
+                    .setTitle("Hints")
+                    .setMessage("Show a clue sentence of the answer!\nCost : $infoCost hints")
+                    .setPositiveButton("OK") { dialog, _ ->
+                        handleHintUsage(cost = infoCost, scoreCost = infoScoreCost) {
+                            logoHintViewModel.unlockInfoHint(currentLogoId)
+                            showBlackCustomDialog(infoMessage, R.drawable.wikipedia_pressed)
+                        }
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+                    .create()
+                    .apply {
+                        show()
+                        getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+                        getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+                    }
+            }
+        }
+
+        binding.okInfo.setOnClickListener { binding.infoPopup.visibility = View.GONE }
+
+        binding.player.setOnClickListener {
+            val currentHintState = logoHintViewModel.currentLogoHintState.value
+            val isPlayerUnlocked = currentHintState?.player == 1
+            val playerNameText = currentLogo?.lo_player ?: "لا يتوفر لاعب لهذا النادي"
+
+            val showPlayerPopup = {
+                binding.playerName.text = playerNameText
+                binding.playerPopup.visibility = View.VISIBLE
+            }
+
+            if (isPlayerUnlocked) {
+                showPlayerPopup()
+            } else {
+                val playerCost = 2
+                val playerScoreCost = 20
+
+                AlertDialog.Builder(this)
+                    .setTitle("Hints")
+                    .setMessage("Show one more player!\nCost : $playerCost hints")
+                    .setPositiveButton("OK") { dialog, _ ->
+                        handleHintUsage(cost = playerCost, scoreCost = playerScoreCost) {
+                            logoHintViewModel.unlockPlayerHint(currentLogoId)
+                            showPlayerPopup()
+                        }
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+                    .create()
+                    .apply {
+                        show()
+                        getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+                        getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+                    }
+            }
+        }
+
+        binding.okPlayer.setOnClickListener { binding.playerPopup.visibility = View.GONE }
+
+        binding.nextLogoButton.setOnClickListener { navigateToNextLogo() }
+        binding.prevLogoButton.setOnClickListener { navigateToPrevLogo() }
+
+        fun openLetterHintDialog(isSecondType: Boolean, cost: Int = 1, scoreCost: Int = 10) {
+            playSound(R.raw.kick)
+            val currentHints = hintViewModel.currentHints.value ?: 0
+            if (currentHints < cost) {
+                Toast.makeText(this, "لا توجد نقاط كافية! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            AlertDialog.Builder(this)
+                .setTitle("Hints")
+                .setMessage("Show one letter!\nCost : $cost hint")
+                .setPositiveButton("OK") { dialog, _ ->
+                    pendingLetterHintCost = cost
+                    pendingLetterHintScoreCost = scoreCost
+                    isSelectingSlotForLetterHint = !isSecondType
+                    isSelectingSlotForLetter2Hint = isSecondType
+                    showQuestionMarksForHint()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+                .create()
+                .apply {
+                    show()
+                    getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+                    getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+                }
+        }
+
+        binding.letter.setOnClickListener { openLetterHintDialog(isSecondType = false, cost = 1, scoreCost = 10) }
+        binding.letter2.setOnClickListener { openLetterHintDialog(isSecondType = true, cost = 1, scoreCost = 10) }
+
+        binding.hide.setOnClickListener {
+            val hideCost = 2
+            val hideScoreCost = 20
+
+            AlertDialog.Builder(this)
+                .setTitle("Hints")
+                .setMessage("Remove the wrong letters!\nCost : $hideCost hints")
+                .setPositiveButton("OK") { dialog, _ ->
+                    handleHintUsage(cost = hideCost, scoreCost = hideScoreCost) {
+                        val correctAnswer = currentLogo?.lo_name
+                        if (!correctAnswer.isNullOrEmpty()) {
+                            if (::lettersAdapter.isInitialized) {
+                                removeWrongLettersFromSlots(correctAnswer)
+                                lettersAdapter.removeWrongLettersWithAnimation(correctAnswer, binding.ballsGrid)
+                            }
+                            playSound(R.raw.explosion)
+                            updateHideButtonState(true)
+                            logoHintViewModel.unlockHideHint(currentLogoId)
+                        }
+                    }
+                    dialog.dismiss()
+                }
+                .setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
+                .create()
+                .apply {
+                    show()
+                    getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
+                    getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
+                }
+        }
+    }
+
+    private fun setupActions2() {
 //
 
         binding.skip.setOnClickListener {
@@ -671,21 +859,19 @@ class QuizActivity : AppCompatActivity() {
         binding.hide.setOnClickListener {
             val builder = AlertDialog.Builder(this)
             builder.setTitle("Hints")
-            builder.setMessage("Remove the wrong letters!\nCost : 1 hint")
+            builder.setMessage("Remove the wrong letters!\nCost : 2 hints")
 
             builder.setPositiveButton("OK") { dialog, _ ->
-                handleHintUsage(cost=2) {
+                // 🟢 هنا تحدد التلميحات (cost) وقيمة الخصم (scoreCost) كما تريد لكل زر
+                handleHintUsage(cost = 2, scoreCost = 20) {
                     val correctAnswer = currentLogo?.lo_name
                     if (!correctAnswer.isNullOrEmpty()) {
                         if (::lettersAdapter.isInitialized) {
                             removeWrongLettersFromSlots(correctAnswer)
-                            lettersAdapter.removeWrongLettersWithAnimation(
-                                correctAnswer,
-                                binding.ballsGrid
-                            )
+                            lettersAdapter.removeWrongLettersWithAnimation(correctAnswer, binding.ballsGrid)
                         }
 
-//                        try {
+                        //                        try {
 //                            val mediaPlayer = MediaPlayer.create(this, R.raw.explosion)
 //                            mediaPlayer?.start()
 //                            mediaPlayer?.setOnCompletionListener { mp -> mp.release() }
@@ -693,7 +879,6 @@ class QuizActivity : AppCompatActivity() {
 //                            e.printStackTrace()
 //                        }
                         playSound(R.raw.explosion)
-
                         updateHideButtonState(true)
                         logoHintViewModel.unlockHideHint(currentLogoId)
                     }
@@ -702,12 +887,14 @@ class QuizActivity : AppCompatActivity() {
             }
 
             builder.setNegativeButton("CANCEL") { dialog, _ -> dialog.dismiss() }
-
             val dialog = builder.create()
             dialog.show()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#9C27B0"))
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
         }
+
+
+
     }
 
     private fun applySkipHintIfUnlocked() {
@@ -850,6 +1037,8 @@ class QuizActivity : AppCompatActivity() {
         if (correctAnswer.getOrNull(slotIndex) == ' ') return
 
         val correctChar = correctAnswer[slotIndex].uppercaseChar()
+        val costToUse = pendingLetterHintCost
+        val scoreCostToUse = pendingLetterHintScoreCost
 
         clearQuestionMarks()
         isSelectingSlotForLetterHint = false
@@ -858,8 +1047,8 @@ class QuizActivity : AppCompatActivity() {
         selectedSlot.text = correctChar.toString()
         selectedSlot.setTextColor(Color.YELLOW)
 
-        // 2. خصم التلميح وتشغيل الأنيميشن فور ظهور الحرف
-        handleHintUsage {
+        // 2. خصم التلميح وتطبيق خصم النقاط المحدد لهذا الزر
+        handleHintUsage(cost = costToUse, scoreCost = scoreCostToUse) {
             val gridPosition = findAvailablePositionOfLetter(correctChar)
             if (gridPosition != null) {
                 slotSourcePositions[slotIndex] = gridPosition
@@ -868,11 +1057,14 @@ class QuizActivity : AppCompatActivity() {
 
             logoHintViewModel.unlockLetterHintAt(currentLogoId, slotIndex)
             updateLetterButtonState(true)
+
+            pendingLetterHintCost = 1
+            pendingLetterHintScoreCost = 10
+
             checkAnswerComplete()
         }
     }
 
-    // 🟢 تنفيذ كشف حرف مخصص للزر الثاني مع الخصم فور ظهور الحرف
     private fun revealLetterAtSlot2(slotIndex: Int) {
         if (!isSelectingSlotForLetter2Hint) return
 
@@ -883,6 +1075,8 @@ class QuizActivity : AppCompatActivity() {
         if (correctAnswer.getOrNull(slotIndex) == ' ') return
 
         val correctChar = correctAnswer[slotIndex].uppercaseChar()
+        val costToUse = pendingLetterHintCost
+        val scoreCostToUse = pendingLetterHintScoreCost
 
         clearQuestionMarks()
         isSelectingSlotForLetter2Hint = false
@@ -891,16 +1085,20 @@ class QuizActivity : AppCompatActivity() {
         selectedSlot.text = correctChar.toString()
         selectedSlot.setTextColor(Color.YELLOW)
 
-        // 2. خصم التلميح وتشغيل الأنيميشن فور ظهور الحرف
-        handleHintUsage {
+        // 2. خصم التلميح وتطبيق خصم النقاط المحدد لهذا الزر
+        handleHintUsage(cost = costToUse, scoreCost = scoreCostToUse) {
             val gridPosition = findAvailablePositionOfLetter(correctChar)
             if (gridPosition != null) {
                 slotSourcePositions[slotIndex] = gridPosition
                 lettersAdapter.hideLetter(gridPosition)
             }
-            logoHintViewModel.unlockLetterHintAt(currentLogoId, slotIndex)
 
+            logoHintViewModel.unlockLetterHintAt(currentLogoId, slotIndex)
             updateLetter2ButtonState()
+
+            pendingLetterHintCost = 1
+            pendingLetterHintScoreCost = 10
+
             checkAnswerComplete()
         }
     }
@@ -1312,18 +1510,23 @@ class QuizActivity : AppCompatActivity() {
 //        }
 //    }
 
-    private inline fun handleHintUsage(cost: Int = 1, crossinline onHintUnlocked: () -> Unit) {
+    private inline fun handleHintUsage(
+        cost: Int = 1,
+        scoreCost: Int = 10,
+        crossinline onHintUnlocked: () -> Unit
+    ) {
         val currentHints = hintViewModel.currentHints.value ?: 0
 
         if (currentHints >= cost) {
             hintViewModel.useHint(cost)
-
-            // 🟢 أضف هذا السطر هنا فوراً لكي يرتفع عداد المساعدات عند كل استهلاك
-            hintsUsedCount++
-
+            hintsUsedCount += (scoreCost / 10).coerceAtLeast(1)
             onHintUnlocked()
         } else {
-            Toast.makeText(this, "لا يوجد رصيد مساعدات كافٍ! تحتاج إلى $cost تلميحات", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "لا يوجد رصيد مساعدات كافٍ! تحتاج إلى $cost تلميحات",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
