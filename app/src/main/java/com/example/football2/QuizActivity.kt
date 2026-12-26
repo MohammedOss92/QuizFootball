@@ -697,7 +697,7 @@ class QuizActivity : AppCompatActivity() {
                 dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#9C27B0"))
             }
         }
-
+///qqqqq
         binding.okInfo.setOnClickListener { binding.infoPopup.visibility = View.GONE }
 
         binding.player.setOnClickListener {
