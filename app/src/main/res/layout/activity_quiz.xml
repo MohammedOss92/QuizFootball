@@ -16,13 +16,16 @@
             layout="@layout/title_bar2" />
 
         <!-- الشعار الرئيسي -->
+
         <ImageView
             android:id="@+id/logo"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
             android:layout_below="@+id/titleBar"
             android:layout_centerHorizontal="true"
-            android:layout_marginTop="10dp"/>
+            android:layout_marginTop="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/no_image" />
 
         <ImageView
             android:id="@+id/whistle"
