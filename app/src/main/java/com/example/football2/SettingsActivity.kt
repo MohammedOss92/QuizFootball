@@ -56,8 +56,10 @@ import com.example.football2.viewModels.LogoHintViewModel
 import com.example.football2.viewModels.LogoViewModel
 
 import com.example.football2.viewModels.ViewModelFactory
+import com.google.android.gms.ads.AdError
 
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
 
 import com.google.android.gms.ads.LoadAdError
 
@@ -119,7 +121,11 @@ class SettingsActivity : AppCompatActivity() {
 
 // إعلانات Google
 
+
     private var rewardedAd: RewardedAd? = null
+    private var scoreAdWatchCount = 0
+    private var hintAdWatchCount = 0
+    private val requiredAdsToReward = 2
 
 // private val REWARDED_AD_ID = "ca-app-pub-1895204889916566/5386262387"
 
@@ -231,96 +237,105 @@ private fun setupScoreObserver() {
     }}
     ////
 
-    private fun loadRewardedAd() {
 
+    private fun loadRewardedAd() {
         val adRequest = AdRequest.Builder().build()
 
         RewardedAd.load(
-
             this,
-
             REWARDED_AD_ID,
-
             adRequest,
-
             object : RewardedAdLoadCallback() {
-
                 override fun onAdFailedToLoad(adError: LoadAdError) {
-
                     rewardedAd = null
-
                     Log.e("AdMob", "فشل تحميل الإعلان: ${adError.message} | Code: ${adError.code}")
-
                 }
-
-
 
                 override fun onAdLoaded(ad: RewardedAd) {
-
                     rewardedAd = ad
-
                     Log.d("AdMob", "تم تحميل الإعلان بنجاح وهو جاهز للعرض")
-
                 }
-
             }
-
         )
-
     }
-
-
 
     private fun showRewardedAd(isForScore: Boolean) {
-
-        if (rewardedAd != null) {
-
-            rewardedAd?.show(this) { _ ->
-
-                if (isForScore) {
-
-//                    logoHintViewModel.addAdRewardScore(50)
-                    logoHintViewModel.addAdScoreReward(50) {
-                        // 🟢 يتم تنفيذ هذا الكود فور إضافة النقاط بنجاح وتحديث العداد العلوي
-                        updateHeaderCounter()
-                    }
-
-
-                    Toast.makeText(this, "مبروك! حصلت على 50 نقطة 🎉", Toast.LENGTH_SHORT).show()
-
-                } else {
-
-                    logoViewModel.addAdHintReward(1) {
-
-                        updateHeaderCounter()
-
-                    }
-
-
-
-                    Toast.makeText(this, "مبروك! حصلت على 1 مساعدة 🎉", Toast.LENGTH_SHORT).show()
-
-                }
-
-
-
-// تحميل إعلان جديد مباشرةً للمشاهدة مرة أخرى بدون حدود
-
-                loadRewardedAd()
-
-            }
-
-        } else {
-
+        val adToShow = rewardedAd
+        if (adToShow == null) {
             Toast.makeText(this, "الإعلان يتجهز حالياً، حاول مجدداً بعد لحظات", Toast.LENGTH_SHORT).show()
-
-// loadRewardedAd()
-
+            return
         }
 
+        // تصفير المرجع فوراً حتى لا يُعاد استخدام الإعلان المستهلك
+        rewardedAd = null
+
+        var rewardEarned = false
+
+        adToShow.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() {
+                Log.d("AdMob", "بدأ عرض الإعلان")
+            }
+
+            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                Log.e("AdMob", "فشل عرض الإعلان: ${adError.message} | Code: ${adError.code}")
+                Toast.makeText(this@SettingsActivity, "تعذر عرض الإعلان، حاول مجدداً", Toast.LENGTH_SHORT).show()
+                loadRewardedAd()
+            }
+
+            override fun onAdDismissedFullScreenContent() {
+                Log.d("AdMob", "تم إغلاق الإعلان")
+                if (!rewardEarned) {
+                    val currentCount = if (isForScore) scoreAdWatchCount else hintAdWatchCount
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        "لم تكتمل المشاهدة (التقدم الحالي: $currentCount/$requiredAdsToReward)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                loadRewardedAd()
+            }
+        }
+
+        adToShow.show(this) { _ ->
+            rewardEarned = true
+
+            if (isForScore) {
+                scoreAdWatchCount++
+                if (scoreAdWatchCount >= requiredAdsToReward) {
+                    scoreAdWatchCount = 0
+                    val scoreReward = 10
+                    logoHintViewModel.addAdScoreReward(scoreReward) {
+                        updateHeaderCounter()
+                    }
+                    Toast.makeText(this, "مبروك! حصلت على $scoreReward نقاط 🎉", Toast.LENGTH_SHORT).show()
+                } else {
+                    val remaining = requiredAdsToReward - scoreAdWatchCount
+                    Toast.makeText(
+                        this,
+                        "تمت المشاهدة ($scoreAdWatchCount/$requiredAdsToReward). شاهد $remaining إعلان إضافي للنقاط",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } else {
+                hintAdWatchCount++
+                if (hintAdWatchCount >= requiredAdsToReward) {
+                    hintAdWatchCount = 0
+                    val hintReward = 2
+                    logoViewModel.addAdHintReward(hintReward) {
+                        updateHeaderCounter()
+                    }
+                    Toast.makeText(this, "مبروك! حصلت على $hintReward مساعدات 🎉", Toast.LENGTH_SHORT).show()
+                } else {
+                    val remaining = requiredAdsToReward - hintAdWatchCount
+                    Toast.makeText(
+                        this,
+                        "تمت المشاهدة ($hintAdWatchCount/$requiredAdsToReward). شاهد $remaining إعلان إضافي للمساعدات",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
     }
-
-
 
     private fun updateHeaderCounter() {
 
