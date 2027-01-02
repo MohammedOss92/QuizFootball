@@ -363,7 +363,7 @@ private fun setupScoreObserver() {
                 ?: findViewById(R.id.tvToolbarTitle)
 
 
-
+//
 // 3. تحديث النص والألوان
 
             tvCounterLabel?.text = "SCORE"
