@@ -572,8 +572,8 @@ class QuizActivity : AppCompatActivity() {
                 }
         }
 
-        binding.letter.setOnClickListener { openLetterHintDialog(isSecondType = false, cost = 1, scoreCost = 10) }
-        binding.letter2.setOnClickListener { openLetterHintDialog(isSecondType = true, cost = 1, scoreCost = 10) }
+        binding.letter.setOnClickListener { openLetterHintDialog(isSecondType = false, cost = 1, scoreCost = 5) }
+        binding.letter2.setOnClickListener { openLetterHintDialog(isSecondType = true, cost = 1, scoreCost = 5) }
 
         binding.hide.setOnClickListener {
             val hideCost = 2
